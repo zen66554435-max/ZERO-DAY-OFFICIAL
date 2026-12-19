@@ -216,31 +216,31 @@ set search_path = ''
 as $
 declare
   request_headers json;
-  client_ip inet;
+  v_client_ip inet;
   recent_count integer;
 begin
   request_headers := nullif(current_setting('request.headers', true), '')::json;
-  client_ip := nullif(
+  v_client_ip := nullif(
     split_part(
       coalesce(request_headers->>'cf-connecting-ip', request_headers->>'x-forwarded-for', ''),
       ',', 1
     ), ''
   )::inet;
-  if client_ip is null then
+  if v_client_ip is null then
     raise exception 'Unable to determine request origin';
   end if;
 
-  perform pg_advisory_xact_lock(hashtext(client_ip::text));
+  perform pg_advisory_xact_lock(hashtext(v_client_ip::text));
   delete from private.join_request_rate_limits
     where created_at < now() - interval '1 day';
   select count(*) into recent_count
     from private.join_request_rate_limits
-    where client_ip = guard_join_request_rate_limit.client_ip
+    where client_ip = v_client_ip
       and created_at >= now() - interval '15 minutes';
   if recent_count >= 5 then
     raise exception 'Too many applications from this network. Try again later.';
   end if;
-  insert into private.join_request_rate_limits(client_ip) values (client_ip);
+  insert into private.join_request_rate_limits(client_ip) values (v_client_ip);
   return new;
 end;
 $;
