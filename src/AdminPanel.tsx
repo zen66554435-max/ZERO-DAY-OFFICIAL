@@ -1,7 +1,7 @@
 import type {FormEvent} from 'react'
 import {useCallback,useEffect,useState} from 'react'
 import {Link} from 'react-router-dom'
-import {Activity,ArrowLeft,Check,FileImage,FolderKanban,LayoutDashboard,LogOut,Plus,Save,ShieldCheck,Trash2,Users,Wrench,X} from 'lucide-react'
+import {Activity,ArrowLeft,FileImage,FolderKanban,LayoutDashboard,LogOut,Plus,Save,ShieldCheck,Trash2,Users,Wrench,X} from 'lucide-react'
 import {supabase} from './lib/supabase'
 
 type Tab='overview'|'members'|'tools'|'projects'|'applications'|'settings'|'logs'
@@ -20,7 +20,7 @@ tools:[{key:'name',label:'اسم الأداة'},{key:'slug',label:'المعرّ�
 projects:[{key:'name',label:'اسم المشروع'},{key:'slug',label:'المعرّف (slug)'},{key:'description',label:'الوصف',kind:'textarea',wide:true},{key:'technologies',label:'التقنيات (افصل بينها بفاصلة)'},{key:'github_url',label:'GitHub'},{key:'preview_url',label:'المعاينة'},{key:'cover_url',label:'صورة الغلاف'},{key:'status',label:'الحالة',options:['active','completed','research','archived']}]
 }
 const empty:Record<string,string>={display_name:'',role:'Member',specialty:'',bio:'',avatar_url:'',github_url:'',name:'',slug:'',category:'Cybersecurity',version:'1.0.0',developer:'ZERO DAY',description:'',demo_url:'',image_url:'',status:'draft',technologies:'',preview_url:'',cover_url:''}
-export default function AdminPanel(){const [tab,setTab]=useState<Tab>('overview'),[user,setUser]=useState(''),[role,setRole]=useState(''),[ready,setReady]=useState(false),[rows,setRows]=useState<Row[]>([]),[counts,setCounts]=useState<Record<string,number>>({}),[busy,setBusy]=useState(false),[error,setError]=useState(''),[editing,setEditing]=useState<Row|null>(null),[form,setForm]=useState<Record<string,string>>(empty),[notes,setNotes]=useState<Record<string,string>>({}),[settingKey,setSettingKey]=useState(''),[settingValue,setSettingValue]=useState('{}')
+export default function AdminPanel(){const [tab,setTab]=useState<Tab>('overview'),[user,setUser]=useState(''),[role,setRole]=useState(''),[ready,setReady]=useState(false),[rows,setRows]=useState<Row[]>([]),[counts,setCounts]=useState<Record<string,number>>({}),[busy,setBusy]=useState(false),[error,setError]=useState(''),[editing,setEditing]=useState<Row|null>(null),[editorOpen,setEditorOpen]=useState(false),[form,setForm]=useState<Record<string,string>>(empty),[notes,setNotes]=useState<Record<string,string>>({}),[settingKey,setSettingKey]=useState(''),[settingValue,setSettingValue]=useState('{}')
 const load=useCallback(async()=>{if(!supabase)return;setBusy(true);setError('');const table=sections.find(x=>x.id===tab)?.table;if(table){const orderColumn=tab==='settings'?'updated_at':'created_at';const q=tab==='logs'?supabase.from(table).select('*').order(orderColumn,{ascending:false}).limit(100):supabase.from(table).select('*').order(orderColumn,{ascending:false}).limit(200);const {data,error}=await q;if(error)setError(error.message);else setRows(data||[])}else setRows([]);setBusy(false)},[tab])
 useEffect(()=>{let active=true;async function check(){if(!supabase){setReady(true);return}const {data:{user}}=await supabase.auth.getUser();if(user){const {data}=await supabase.from('admin_roles').select('role').eq('user_id',user.id).maybeSingle();if(active&&data){setUser(user.id);setRole(data.role)}}if(active)setReady(true)}void check();return()=>{active=false}},[])
 useEffect(()=>{if(user&&tab!=='overview')void load()},[user,tab,load])
