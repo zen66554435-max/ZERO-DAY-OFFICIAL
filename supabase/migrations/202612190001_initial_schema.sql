@@ -16,12 +16,12 @@ create or replace function private.is_admin()
 returns boolean
 language sql stable security definer
 set search_path = ''
-as $
+as $function$
   select exists (
     select 1 from public.admin_roles ar
     where ar.user_id = (select auth.uid())
   );
-$;
+$function$;
 revoke all on function private.is_admin() from public;
 grant execute on function private.is_admin() to anon, authenticated;
 
@@ -29,12 +29,12 @@ create or replace function private.is_owner()
 returns boolean
 language sql stable security definer
 set search_path = ''
-as $
+as $function$
   select exists (
     select 1 from public.admin_roles ar
     where ar.user_id = (select auth.uid()) and ar.role = 'owner'
   );
-$;
+$function$;
 revoke all on function private.is_owner() from public;
 grant execute on function private.is_owner() to authenticated;
 
@@ -173,7 +173,7 @@ create policy "public read public settings" on public.site_settings for select t
 create policy "admins manage settings" on public.site_settings for all to authenticated using (private.is_admin()) with check (private.is_admin());
 
 create or replace function private.set_updated_at()
-returns trigger language plpgsql set search_path = '' as $
+returns trigger language plpgsql set search_path = '' as $function$
 begin new.updated_at = now(); return new; end;
 $$;
 create trigger team_members_updated_at before update on public.team_members for each row execute function private.set_updated_at();
@@ -213,7 +213,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $function$
 declare
   request_headers json;
   v_client_ip inet;
@@ -243,7 +243,7 @@ begin
   insert into private.join_request_rate_limits(client_ip) values (v_client_ip);
   return new;
 end;
-$;
+$function$;
 revoke all on function private.guard_join_request_rate_limit() from public, anon, authenticated;
 create trigger limit_public_join_requests
   before insert on public.join_requests
