@@ -60,5 +60,5 @@ jobs:
             -d '{"messages":[{"role":"user","content":"Reply with exactly OK."}],"stream":true}' \
             "$NEXUS_API_URL/v1/chat/completions")"
           echo "Streaming response: $response"
-          echo "$response" | grep -q '"choices"'
+          echo "$response" | grep -q '"content":"OK"'
           echo "$response" | grep -q '\[DONE\]'
