@@ -118,6 +118,7 @@ create table if not exists public.admin_audit_logs (
   action text not null,
   entity_table text not null,
   entity_id uuid,
+  entity_key text,
   details jsonb not null default '{}'::jsonb,
   created_at timestamptz not null default now()
 );
@@ -179,21 +180,23 @@ $function$;
 create trigger team_members_updated_at before update on public.team_members for each row execute function private.set_updated_at();
 create trigger tools_updated_at before update on public.tools for each row execute function private.set_updated_at();
 create trigger projects_updated_at before update on public.projects for each row execute function private.set_updated_at();
+grant execute on function private.set_updated_at() to authenticated;
 
 create or replace function private.audit_admin_mutation()
 returns trigger language plpgsql security definer
 set search_path = ''
 as $function$
-declare row_id uuid; action_name text; audit_details jsonb;
+declare row_id uuid; row_key text; action_name text; audit_details jsonb;
 begin
-  if tg_op = 'DELETE' then row_id := old.id; action_name := 'delete';
-  elsif tg_op = 'INSERT' then row_id := new.id; action_name := 'create';
-  else row_id := new.id; action_name := 'update'; end if;
+  if tg_op = 'DELETE' then row_id := coalesce((to_jsonb(old)->>'id')::uuid,(to_jsonb(old)->>'user_id')::uuid); row_key := coalesce(to_jsonb(old)->>'key',to_jsonb(old)->>'project_id'); action_name := 'delete';
+  elsif tg_op = 'INSERT' then row_id := coalesce((to_jsonb(new)->>'id')::uuid,(to_jsonb(new)->>'user_id')::uuid); row_key := coalesce(to_jsonb(new)->>'key',to_jsonb(new)->>'project_id'); action_name := 'create';
+  else row_id := coalesce((to_jsonb(new)->>'id')::uuid,(to_jsonb(new)->>'user_id')::uuid); row_key := coalesce(to_jsonb(new)->>'key',to_jsonb(new)->>'project_id'); action_name := 'update'; end if;
+  if tg_table_name = 'project_members' then row_key := coalesce(row_key,'') || ':' || coalesce(to_jsonb(case when tg_op = 'DELETE' then old else new end)->>'member_id',''); end if;
   audit_details := jsonb_build_object('source','database_trigger');
   if tg_op <> 'INSERT' then audit_details := audit_details || jsonb_build_object('old_status',to_jsonb(old)->>'status','old_role',to_jsonb(old)->>'role'); end if;
   if tg_op <> 'DELETE' then audit_details := audit_details || jsonb_build_object('new_status',to_jsonb(new)->>'status','new_role',to_jsonb(new)->>'role'); end if;
-  insert into public.admin_audit_logs(actor_id, action, entity_table, entity_id, details)
-  values(auth.uid(), action_name, tg_table_name, row_id, audit_details);
+  insert into public.admin_audit_logs(actor_id, action, entity_table, entity_id, entity_key, details)
+  values(auth.uid(), action_name, tg_table_name, row_id, row_key, audit_details);
   if tg_op = 'DELETE' then return old; else return new; end if;
 end;
 $function$;
@@ -201,6 +204,9 @@ create trigger audit_team_members after insert or update or delete on public.tea
 create trigger audit_tools after insert or update or delete on public.tools for each row execute function private.audit_admin_mutation();
 create trigger audit_projects after insert or update or delete on public.projects for each row execute function private.audit_admin_mutation();
 create trigger audit_join_requests after update or delete on public.join_requests for each row execute function private.audit_admin_mutation();
+create trigger audit_project_members after insert or update or delete on public.project_members for each row execute function private.audit_admin_mutation();
+create trigger audit_admin_roles after insert or update or delete on public.admin_roles for each row execute function private.audit_admin_mutation();
+create trigger audit_site_settings after insert or update or delete on public.site_settings for each row execute function private.audit_admin_mutation();
 
 -- Per-IP submission throttling for public join requests (Data API request headers).
 create table if not exists private.join_request_rate_limits (
