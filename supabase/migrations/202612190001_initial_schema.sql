@@ -175,7 +175,7 @@ create policy "admins manage settings" on public.site_settings for all to authen
 create or replace function private.set_updated_at()
 returns trigger language plpgsql set search_path = '' as $function$
 begin new.updated_at = now(); return new; end;
-$$;
+$function$;
 create trigger team_members_updated_at before update on public.team_members for each row execute function private.set_updated_at();
 create trigger tools_updated_at before update on public.tools for each row execute function private.set_updated_at();
 create trigger projects_updated_at before update on public.projects for each row execute function private.set_updated_at();
@@ -183,7 +183,7 @@ create trigger projects_updated_at before update on public.projects for each row
 create or replace function private.audit_admin_mutation()
 returns trigger language plpgsql security definer
 set search_path = ''
-as $$
+as $function$
 declare row_id uuid; action_name text;
 begin
   if tg_op = 'DELETE' then row_id := old.id; action_name := 'delete';
@@ -193,7 +193,7 @@ begin
   values(auth.uid(), action_name, tg_table_name, row_id, jsonb_build_object('source','database_trigger'));
   if tg_op = 'DELETE' then return old; else return new; end if;
 end;
-$$;
+$function$;
 create trigger audit_team_members after insert or update or delete on public.team_members for each row execute function private.audit_admin_mutation();
 create trigger audit_tools after insert or update or delete on public.tools for each row execute function private.audit_admin_mutation();
 create trigger audit_projects after insert or update or delete on public.projects for each row execute function private.audit_admin_mutation();
