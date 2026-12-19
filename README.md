@@ -18,7 +18,7 @@ Official community platform for cybersecurity, ethical research, software engine
 Never put a Supabase service-role key in browser code or commit secrets. Public application submission is intended to be insert-only through database RLS. Admin authorization must be enforced by database policies, not UI visibility. The admin account must be provisioned out-of-band; public admin registration is not implemented.
 
 ## Implementation status
-Initial app foundation. Database migrations, storage policies, admin CRUD, audit history and deployment configuration remain to be completed. Until Supabase is configured, the site intentionally shows connection states instead of fabricated records or statistics.
+Initial public experience, Supabase migration/RLS/storage policies, owner-restricted team management, admin CRUD for tools and projects, application review, settings, audit-log viewer, image signature checks, rate-limited public applications, Cloudflare security headers and Playwright route/mobile smoke tests are committed. Supabase provisioning, real database-policy verification, Cloudflare Pages connection and production deployment remain pending. Until Supabase is configured, the site intentionally shows connection states instead of fabricated records or statistics.
 
 ## Design
 Original midnight-navy visual system, electric-blue/cyan accents, restrained technical geometry, Arabic-first RTL composition, responsive navigation and reduced-motion support. Design guidance read from https://github.com/Leonxlnx/taste-skill.
