@@ -39,6 +39,8 @@ jobs:
         run: npm run lint
       - name: Production build
         run: npm run build
+      - name: Validate Worker syntax
+        run: node --check worker/index.js
       - name: Verify deployed Nexus AI API
         if: github.event_name != 'pull_request'
         env:
