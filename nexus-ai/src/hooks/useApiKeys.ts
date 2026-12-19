@@ -34,7 +34,7 @@ export function useApiKeys() {
       setKeys((k) => {
         switch (providerId) {
           case 'custom':
-            return { ...k, custom: { ...k.custom, model: value } }
+            return { ...k, customApiKey: value }
           default:
             return { ...k, [providerId]: value }
         }
