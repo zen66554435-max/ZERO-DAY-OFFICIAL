@@ -1,11 +1,8 @@
-import { useCallback, useMemo } from 'react'
+import { useCallback, useEffect, useMemo } from 'react'
 import { useLocalStorage } from '@/hooks/useLocalStorage'
-import { FREE_CREDITS_TOTAL } from '@/config/providers'
+import { FREE_MODE, FREE_CREDITS_TOTAL } from '@/config/providers'
+import { getNexusDeviceId } from '@/services/deviceIdentity'
 import type { CreditState, OperationMode } from '@/types'
-
-// ============================================================
-// useCredits — الرصيد المجاني: خصم دقيق فقط بعد نجاح بدء الطلب
-// ============================================================
 
 const STORAGE_KEY = 'nexus.credits'
 
@@ -15,21 +12,43 @@ export function useCredits() {
     total: FREE_CREDITS_TOTAL,
   })
 
+  const freeModeAvailable = Boolean(FREE_MODE.endpoint.trim())
+
+  useEffect(() => {
+    if (!freeModeAvailable) return
+    const creditsUrl = FREE_MODE.endpoint.replace(/\\/v1\\/chat\\/completions\\/?$/, '/credits')
+    const controller = new AbortController()
+    fetch(creditsUrl, {
+      method: 'GET',
+      headers: { 'X-Nexus-Device': getNexusDeviceId() },
+      signal: controller.signal,
+    })
+      .then(async (response) => {
+        if (!response.ok) throw new Error('Credits endpoint unavailable')
+        return (await response.json()) as { used: number; total: number }
+      })
+      .then((result) => {
+        if (
+          Number.isFinite(result.used) &&
+          Number.isFinite(result.total) &&
+          result.total === FREE_CREDITS_TOTAL
+        ) {
+          setState({ used: Math.max(0, Math.min(result.total, result.used)), total: result.total })
+        }
+      })
+      .catch(() => {
+        // Keep the last locally cached display; the server remains authoritative on send.
+      })
+    return () => controller.abort()
+  }, [freeModeAvailable, setState])
+
   const remaining = useMemo(() => Math.max(0, state.total - state.used), [state])
 
-  /** هل الوضع المجاني متاحًا للخادم (نقطة نهاية مضبوطة في .env)؟ */
-  const freeModeAvailable = Boolean(
-    import.meta.env.VITE_FREE_MODE_ENDPOINT && String(import.meta.env.VITE_FREE_MODE_ENDPOINT).trim() !== '',
-  )
-
-  /** خصم رصيد واحد — يُستدعى فقط بعد تأكيد نجاح بدء البث */
   const consume = useCallback(() => {
     setState((s) => ({ ...s, used: Math.min(s.total, s.used + 1) }))
   }, [setState])
 
-  /** لا خصم في وضع BYOK مطلقًا */
   const shouldCharge = useCallback((mode: OperationMode) => mode === 'free', [])
-
   const percentUsed = state.total > 0 ? Math.min(100, Math.round((state.used / state.total) * 100)) : 100
 
   return {
@@ -40,6 +59,5 @@ export function useCredits() {
     freeModeAvailable,
     consume,
     shouldCharge,
-    reset: () => setState((s) => ({ ...s, used: 0 })),
   }
 }
