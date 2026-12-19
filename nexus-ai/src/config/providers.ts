@@ -101,7 +101,6 @@ export const PROVIDERS: Record<ProviderId, ProviderInfo> = {
 
 export const FREE_MODE = {
   endpoint: import.meta.env.VITE_FREE_MODE_ENDPOINT ?? '',
-  apiKey: import.meta.env.VITE_FREE_MODE_API_KEY ?? '',
   model: import.meta.env.VITE_FREE_MODE_MODEL ?? 'gpt-4o-mini',
 }
 
