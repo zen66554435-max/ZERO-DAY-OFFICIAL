@@ -184,13 +184,16 @@ create or replace function private.audit_admin_mutation()
 returns trigger language plpgsql security definer
 set search_path = ''
 as $function$
-declare row_id uuid; action_name text;
+declare row_id uuid; action_name text; audit_details jsonb;
 begin
   if tg_op = 'DELETE' then row_id := old.id; action_name := 'delete';
   elsif tg_op = 'INSERT' then row_id := new.id; action_name := 'create';
   else row_id := new.id; action_name := 'update'; end if;
+  audit_details := jsonb_build_object('source','database_trigger');
+  if tg_op <> 'INSERT' then audit_details := audit_details || jsonb_build_object('old_status',to_jsonb(old)->>'status','old_role',to_jsonb(old)->>'role'); end if;
+  if tg_op <> 'DELETE' then audit_details := audit_details || jsonb_build_object('new_status',to_jsonb(new)->>'status','new_role',to_jsonb(new)->>'role'); end if;
   insert into public.admin_audit_logs(actor_id, action, entity_table, entity_id, details)
-  values(auth.uid(), action_name, tg_table_name, row_id, jsonb_build_object('source','database_trigger'));
+  values(auth.uid(), action_name, tg_table_name, row_id, audit_details);
   if tg_op = 'DELETE' then return old; else return new; end if;
 end;
 $function$;
