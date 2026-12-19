@@ -251,6 +251,7 @@ export function useChat(opts: UseChatOptions) {
               ? (rawCode as AiErrorCode)
               : 'UNKNOWN'
           const message = err instanceof Error && err.message ? err.message : 'خطأ غير متوقع.'
+          if (code === 'NO_CREDITS') onOutOfCredits()
           patchMessage(convId, assistantMsg.id, {
             status: 'error',
             error: { code, message },
