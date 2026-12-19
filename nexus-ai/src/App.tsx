@@ -199,7 +199,6 @@ export default function App() {
         freeModeAvailable={credits.freeModeAvailable}
         remainingCredits={credits.remaining}
         totalCredits={credits.total}
-        onResetCredits={credits.reset}
         onClearAllData={chat.clearAllConversations}
       />
       <OutOfCreditsModal
