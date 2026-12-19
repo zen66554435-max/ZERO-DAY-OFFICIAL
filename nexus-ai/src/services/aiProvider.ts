@@ -7,6 +7,7 @@ import {
   type ProviderId,
 } from '@/types'
 import { FREE_MODE, PROVIDERS } from '@/config/providers'
+import { getNexusDeviceId } from '@/services/deviceIdentity'
 
 // ============================================================
 // طبقة موحدة للبث والمعالجة لكل المزودين + اختبار الاتصال
@@ -492,6 +493,7 @@ export async function streamFreeMode(opts: {
       messages: opts.messages,
       signal,
       onDelta: opts.onDelta,
+      extraHeaders: { 'X-Nexus-Device': getNexusDeviceId() },
     })
   } finally {
     cancel()
