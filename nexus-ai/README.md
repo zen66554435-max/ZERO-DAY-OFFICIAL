@@ -50,7 +50,7 @@ npm run dev
 1. ضع في `.env` نقطة نهاية متوافقة مع OpenAI Chat Completions:
    ```
    VITE_FREE_MODE_ENDPOINT=https://nexus-ai-api.zen66554435.workers.dev/v1/chat/completions
-   VITE_FREE_MODE_MODEL=@cf/meta/llama-3.1-8b-instruct
+   VITE_FREE_MODE_MODEL=@cf/zai-org/glm-4.7-flash
    ```
 2. يحصل كل معرّف جهاز على 25 طلبًا محفوظة في D1 على الخادم؛ يطبّق الخادم أيضًا حدًا يوميًا مشتركًا لكل عنوان IP.
 3. عند نفاد الرصيد تُفتح تلقائيًا لوحة دعوة لإدخال مفاتيح BYOK. الخادم هو المرجع النهائي للرصيد، وليس عداد المتصفح.
