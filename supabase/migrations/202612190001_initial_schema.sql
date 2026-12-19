@@ -162,7 +162,7 @@ create policy "admins manage project members" on public.project_members for all 
 
 -- Anonymous applicants may submit only; they cannot read or alter any application.
 create policy "public submit join request" on public.join_requests for insert to anon, authenticated with check (
-  status = 'pending' and internal_notes is null and reviewed_by is null and reviewed_at is null
+  status = 'pending' and internal_notes is null and reviewed_by is null and reviewed_at is null and created_member_id is null
 );
 create policy "admins read join requests" on public.join_requests for select to authenticated using (private.is_admin());
 create policy "admins update join requests" on public.join_requests for update to authenticated using (private.is_admin()) with check (private.is_admin());
