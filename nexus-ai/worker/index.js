@@ -130,7 +130,7 @@ export default {
 
       let upstream;
       try {
-        upstream = await env.AI.run(MODEL, { messages, stream: true, max_tokens: 2048 });
+        upstream = await env.AI.run(MODEL, { messages, stream: true, max_completion_tokens: 2048, chat_template_kwargs: { enable_thinking: false } });
       } catch (error) {
         await refundCredit(env, id);
         const detail = error instanceof Error ? error.message : String(error);
