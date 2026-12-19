@@ -169,7 +169,7 @@ export default {
               const part = await reader.read();
               if (part.done) break;
               scanBuffer += decoder.decode(part.value, { stream: true });
-              const lines = scanBuffer.split("\\n");
+              const lines = scanBuffer.split("\n");
               scanBuffer = lines.pop() || "";
               for (const rawLine of lines) inspectLine(rawLine);
               controller.enqueue(part.value);
