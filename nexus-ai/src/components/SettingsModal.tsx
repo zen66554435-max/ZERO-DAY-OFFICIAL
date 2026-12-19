@@ -38,7 +38,6 @@ interface SettingsModalProps {
   freeModeAvailable: boolean
   remainingCredits: number
   totalCredits: number
-  onResetCredits: () => void
   onClearAllData: () => void
 }
 
@@ -59,7 +58,6 @@ export function SettingsModal(props: SettingsModalProps) {
     freeModeAvailable,
     remainingCredits,
     totalCredits,
-    onResetCredits,
     onClearAllData,
   } = props
 
@@ -397,14 +395,6 @@ export function SettingsModal(props: SettingsModalProps) {
           <div className="rounded-xl border border-edge-soft bg-surface-secondary p-4">
             <p className="mb-3 text-sm font-bold text-ink-primary">إدارة البيانات</p>
             <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={() => onResetCredits()}
-                className="rounded-lg border border-edge-soft bg-surface-primary px-3 py-2 text-xs font-bold text-ink-secondary transition-colors hover:border-brand-300 hover:text-brand-700"
-                title="إعادة تعيين عداد الرصيد المجاني (للتطوير/التجربة)"
-              >
-                تصفير عداد الرصيد
-              </button>
               <button
                 type="button"
                 onClick={() => setConfirmWipe(true)}
