@@ -45,7 +45,9 @@ jobs:
           NEXUS_API_URL: https://nexus-ai-api.zen66554435.workers.dev
         run: |
           set -euo pipefail
-          curl --fail --silent --show-error "$NEXUS_API_URL/health" | grep -q '"ok":true'
+          health="$(curl --silent --show-error --max-time 20 -w '\\nHTTP_STATUS:%{http_code}' "$NEXUS_API_URL/health")"
+          echo "Health endpoint response: $health"
+          echo "$health" | grep -q '"ok":true'
           device_id="nexus-ci-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
           credits="$(curl --fail --silent --show-error -H "X-Nexus-Device: $device_id" "$NEXUS_API_URL/credits")"
           echo "$credits" | grep -q '"remaining":25'
