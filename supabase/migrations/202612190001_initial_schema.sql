@@ -199,6 +199,56 @@ create trigger audit_tools after insert or update or delete on public.tools for 
 create trigger audit_projects after insert or update or delete on public.projects for each row execute function private.audit_admin_mutation();
 create trigger audit_join_requests after update or delete on public.join_requests for each row execute function private.audit_admin_mutation();
 
+-- Per-IP submission throttling for public join requests (Data API request headers).
+create table if not exists private.join_request_rate_limits (
+  client_ip inet not null,
+  created_at timestamptz not null default now()
+);
+revoke all on private.join_request_rate_limits from public, anon, authenticated;
+create index if not exists join_request_rate_limits_ip_time_idx
+  on private.join_request_rate_limits(client_ip, created_at desc);
+
+create or replace function private.guard_join_request_rate_limit()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $
+declare
+  request_headers json;
+  client_ip inet;
+  recent_count integer;
+begin
+  request_headers := nullif(current_setting('request.headers', true), '')::json;
+  client_ip := nullif(
+    split_part(
+      coalesce(request_headers->>'cf-connecting-ip', request_headers->>'x-forwarded-for', ''),
+      ',', 1
+    ), ''
+  )::inet;
+  if client_ip is null then
+    raise exception 'Unable to determine request origin';
+  end if;
+
+  perform pg_advisory_xact_lock(hashtext(client_ip::text));
+  delete from private.join_request_rate_limits
+    where created_at < now() - interval '1 day';
+  select count(*) into recent_count
+    from private.join_request_rate_limits
+    where client_ip = guard_join_request_rate_limit.client_ip
+      and created_at >= now() - interval '15 minutes';
+  if recent_count >= 5 then
+    raise exception 'Too many applications from this network. Try again later.';
+  end if;
+  insert into private.join_request_rate_limits(client_ip) values (client_ip);
+  return new;
+end;
+$;
+revoke all on function private.guard_join_request_rate_limit() from public, anon, authenticated;
+create trigger limit_public_join_requests
+  before insert on public.join_requests
+  for each row execute function private.guard_join_request_rate_limit();
+
 -- Storage bucket for public-facing team/tool/project media.
 insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
 values ('zero-day-public','zero-day-public',true,5242880,array['image/jpeg','image/png','image/webp'])
