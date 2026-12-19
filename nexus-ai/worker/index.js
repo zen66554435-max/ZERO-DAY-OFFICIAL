@@ -131,9 +131,10 @@ export default {
       let upstream;
       try {
         upstream = await env.AI.run(MODEL, { messages, stream: true, max_tokens: 2048 });
-      } catch {
+      } catch (error) {
         await refundCredit(env, id);
-        return json({ error: { message: "AI service is temporarily unavailable." } }, 503, origin);
+        const detail = error instanceof Error ? error.message : String(error);
+        return json({ error: { message: "AI service is temporarily unavailable.", detail: detail.slice(0, 240) } }, 503, origin);
       }
 
       const remaining = TOTAL_CREDITS - used;
