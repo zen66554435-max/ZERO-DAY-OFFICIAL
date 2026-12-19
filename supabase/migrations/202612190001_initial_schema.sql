@@ -8,12 +8,35 @@ create table if not exists public.admin_roles (
   created_by uuid references auth.users(id)
 );
 
-create or replace function public.is_admin()
-returns boolean language sql stable security definer
-set search_path = public, auth
-as $$
-  select exists (select 1 from public.admin_roles ar where ar.user_id = auth.uid());
-$$;
+create schema if not exists private;
+revoke all on schema private from public;
+grant usage on schema private to anon, authenticated;
+
+create or replace function private.is_admin()
+returns boolean
+language sql stable security definer
+set search_path = ''
+as $
+  select exists (
+    select 1 from public.admin_roles ar
+    where ar.user_id = (select auth.uid())
+  );
+$;
+revoke all on function private.is_admin() from public;
+grant execute on function private.is_admin() to anon, authenticated;
+
+create or replace function private.is_owner()
+returns boolean
+language sql stable security definer
+set search_path = ''
+as $
+  select exists (
+    select 1 from public.admin_roles ar
+    where ar.user_id = (select auth.uid()) and ar.role = 'owner'
+  );
+$;
+revoke all on function private.is_owner() from public;
+grant execute on function private.is_owner() to authenticated;
 
 create table if not exists public.team_members (
   id uuid primary key default gen_random_uuid(),
@@ -122,42 +145,43 @@ alter table public.join_requests enable row level security;
 alter table public.admin_audit_logs enable row level security;
 alter table public.site_settings enable row level security;
 
-create policy "admins manage admin roles" on public.admin_roles for all to authenticated using (public.is_admin()) with check (public.is_admin());
-create policy "public read published team" on public.team_members for select to anon, authenticated using (is_published or public.is_admin());
-create policy "admins manage team" on public.team_members for all to authenticated using (public.is_admin()) with check (public.is_admin());
-create policy "public read published tools" on public.tools for select to anon, authenticated using (status = 'published' or public.is_admin());
-create policy "admins manage tools" on public.tools for all to authenticated using (public.is_admin()) with check (public.is_admin());
-create policy "public read published projects" on public.projects for select to anon, authenticated using (is_published or public.is_admin());
-create policy "admins manage projects" on public.projects for all to authenticated using (public.is_admin()) with check (public.is_admin());
+create policy "owners manage admin roles" on public.admin_roles for all to authenticated using (private.is_owner()) with check (private.is_owner());
+create policy "admins read own role" on public.admin_roles for select to authenticated using (user_id = (select auth.uid()));
+create policy "public read published team" on public.team_members for select to anon, authenticated using (is_published or private.is_admin());
+create policy "admins manage team" on public.team_members for all to authenticated using (private.is_admin()) with check (private.is_admin());
+create policy "public read published tools" on public.tools for select to anon, authenticated using (status = 'published' or private.is_admin());
+create policy "admins manage tools" on public.tools for all to authenticated using (private.is_admin()) with check (private.is_admin());
+create policy "public read published projects" on public.projects for select to anon, authenticated using (is_published or private.is_admin());
+create policy "admins manage projects" on public.projects for all to authenticated using (private.is_admin()) with check (private.is_admin());
 create policy "public read project members" on public.project_members for select to anon, authenticated using (
-  exists(select 1 from public.projects p where p.id = project_id and (p.is_published or public.is_admin()))
+  exists(select 1 from public.projects p where p.id = project_id and (p.is_published or private.is_admin()))
 );
-create policy "admins manage project members" on public.project_members for all to authenticated using (public.is_admin()) with check (public.is_admin());
+create policy "admins manage project members" on public.project_members for all to authenticated using (private.is_admin()) with check (private.is_admin());
 
 -- Anonymous applicants may submit only; they cannot read or alter any application.
 create policy "public submit join request" on public.join_requests for insert to anon, authenticated with check (
   status = 'pending' and internal_notes is null and reviewed_by is null and reviewed_at is null
 );
-create policy "admins read join requests" on public.join_requests for select to authenticated using (public.is_admin());
-create policy "admins update join requests" on public.join_requests for update to authenticated using (public.is_admin()) with check (public.is_admin());
-create policy "admins delete join requests" on public.join_requests for delete to authenticated using (public.is_admin());
+create policy "admins read join requests" on public.join_requests for select to authenticated using (private.is_admin());
+create policy "admins update join requests" on public.join_requests for update to authenticated using (private.is_admin()) with check (private.is_admin());
+create policy "admins delete join requests" on public.join_requests for delete to authenticated using (private.is_admin());
 
-create policy "admins read audit logs" on public.admin_audit_logs for select to authenticated using (public.is_admin());
-create policy "admins insert audit logs" on public.admin_audit_logs for insert to authenticated with check (public.is_admin() and actor_id = auth.uid());
-create policy "public read public settings" on public.site_settings for select to anon, authenticated using (is_public or public.is_admin());
-create policy "admins manage settings" on public.site_settings for all to authenticated using (public.is_admin()) with check (public.is_admin());
+create policy "admins read audit logs" on public.admin_audit_logs for select to authenticated using (private.is_admin());
+create policy "admins insert audit logs" on public.admin_audit_logs for insert to authenticated with check (private.is_admin() and actor_id = auth.uid());
+create policy "public read public settings" on public.site_settings for select to anon, authenticated using (is_public or private.is_admin());
+create policy "admins manage settings" on public.site_settings for all to authenticated using (private.is_admin()) with check (private.is_admin());
 
-create or replace function public.set_updated_at()
-returns trigger language plpgsql as $$
+create or replace function private.set_updated_at()
+returns trigger language plpgsql set search_path = '' as $
 begin new.updated_at = now(); return new; end;
 $$;
-create trigger team_members_updated_at before update on public.team_members for each row execute function public.set_updated_at();
-create trigger tools_updated_at before update on public.tools for each row execute function public.set_updated_at();
-create trigger projects_updated_at before update on public.projects for each row execute function public.set_updated_at();
+create trigger team_members_updated_at before update on public.team_members for each row execute function private.set_updated_at();
+create trigger tools_updated_at before update on public.tools for each row execute function private.set_updated_at();
+create trigger projects_updated_at before update on public.projects for each row execute function private.set_updated_at();
 
-create or replace function public.audit_admin_mutation()
+create or replace function private.audit_admin_mutation()
 returns trigger language plpgsql security definer
-set search_path = public, auth
+set search_path = ''
 as $$
 declare row_id uuid; action_name text;
 begin
@@ -169,19 +193,19 @@ begin
   if tg_op = 'DELETE' then return old; else return new; end if;
 end;
 $$;
-create trigger audit_team_members after insert or update or delete on public.team_members for each row execute function public.audit_admin_mutation();
-create trigger audit_tools after insert or update or delete on public.tools for each row execute function public.audit_admin_mutation();
-create trigger audit_projects after insert or update or delete on public.projects for each row execute function public.audit_admin_mutation();
-create trigger audit_join_requests after update or delete on public.join_requests for each row execute function public.audit_admin_mutation();
+create trigger audit_team_members after insert or update or delete on public.team_members for each row execute function private.audit_admin_mutation();
+create trigger audit_tools after insert or update or delete on public.tools for each row execute function private.audit_admin_mutation();
+create trigger audit_projects after insert or update or delete on public.projects for each row execute function private.audit_admin_mutation();
+create trigger audit_join_requests after update or delete on public.join_requests for each row execute function private.audit_admin_mutation();
 
 -- Storage bucket for public-facing team/tool/project media.
 insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
 values ('zero-day-public','zero-day-public',true,5242880,array['image/jpeg','image/png','image/webp'])
 on conflict (id) do nothing;
 create policy "public read ZERO DAY media" on storage.objects for select to anon, authenticated using (bucket_id = 'zero-day-public');
-create policy "admins upload ZERO DAY media" on storage.objects for insert to authenticated with check (bucket_id = 'zero-day-public' and public.is_admin());
-create policy "admins update ZERO DAY media" on storage.objects for update to authenticated using (bucket_id = 'zero-day-public' and public.is_admin()) with check (bucket_id = 'zero-day-public' and public.is_admin());
-create policy "admins delete ZERO DAY media" on storage.objects for delete to authenticated using (bucket_id = 'zero-day-public' and public.is_admin());
+create policy "admins upload ZERO DAY media" on storage.objects for insert to authenticated with check (bucket_id = 'zero-day-public' and private.is_admin());
+create policy "admins update ZERO DAY media" on storage.objects for update to authenticated using (bucket_id = 'zero-day-public' and private.is_admin()) with check (bucket_id = 'zero-day-public' and private.is_admin());
+create policy "admins delete ZERO DAY media" on storage.objects for delete to authenticated using (bucket_id = 'zero-day-public' and private.is_admin());
 
 -- IMPORTANT: create the first owner by inserting their auth.users UUID into admin_roles
 -- from the Supabase SQL editor after creating that user privately. Never expose service-role credentials.
