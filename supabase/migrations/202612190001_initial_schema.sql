@@ -191,7 +191,10 @@ begin
   if tg_op = 'DELETE' then row_id := coalesce((to_jsonb(old)->>'id')::uuid,(to_jsonb(old)->>'user_id')::uuid); row_key := coalesce(to_jsonb(old)->>'key',to_jsonb(old)->>'project_id'); action_name := 'delete';
   elsif tg_op = 'INSERT' then row_id := coalesce((to_jsonb(new)->>'id')::uuid,(to_jsonb(new)->>'user_id')::uuid); row_key := coalesce(to_jsonb(new)->>'key',to_jsonb(new)->>'project_id'); action_name := 'create';
   else row_id := coalesce((to_jsonb(new)->>'id')::uuid,(to_jsonb(new)->>'user_id')::uuid); row_key := coalesce(to_jsonb(new)->>'key',to_jsonb(new)->>'project_id'); action_name := 'update'; end if;
-  if tg_table_name = 'project_members' then row_key := coalesce(row_key,'') || ':' || coalesce(to_jsonb(case when tg_op = 'DELETE' then old else new end)->>'member_id',''); end if;
+  if tg_table_name = 'project_members' then
+    if tg_op = 'DELETE' then row_key := (to_jsonb(old)->>'project_id') || ':' || (to_jsonb(old)->>'member_id');
+    else row_key := (to_jsonb(new)->>'project_id') || ':' || (to_jsonb(new)->>'member_id'); end if;
+  end if;
   audit_details := jsonb_build_object('source','database_trigger');
   if tg_op <> 'INSERT' then audit_details := audit_details || jsonb_build_object('old_status',to_jsonb(old)->>'status','old_role',to_jsonb(old)->>'role'); end if;
   if tg_op <> 'DELETE' then audit_details := audit_details || jsonb_build_object('new_status',to_jsonb(new)->>'status','new_role',to_jsonb(new)->>'role'); end if;
