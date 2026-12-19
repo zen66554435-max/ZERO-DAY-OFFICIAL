@@ -16,7 +16,8 @@ export function useCredits() {
 
   useEffect(() => {
     if (!freeModeAvailable) return
-    const creditsUrl = FREE_MODE.endpoint.replace(/\\/v1\\/chat\\/completions\\/?$/, '/credits')
+    const creditsUrl = new URL(FREE_MODE.endpoint)
+    creditsUrl.pathname = '/credits'
     const controller = new AbortController()
     fetch(creditsUrl, {
       method: 'GET',
