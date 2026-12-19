@@ -101,7 +101,7 @@ export const PROVIDERS: Record<ProviderId, ProviderInfo> = {
 
 export const FREE_MODE = {
   endpoint: import.meta.env.VITE_FREE_MODE_ENDPOINT ?? '',
-  model: import.meta.env.VITE_FREE_MODE_MODEL ?? 'gpt-4o-mini',
+  model: import.meta.env.VITE_FREE_MODE_MODEL ?? '@cf/zai-org/glm-4.7-flash',
 }
 
 export const FREE_CREDITS_TOTAL = 25
