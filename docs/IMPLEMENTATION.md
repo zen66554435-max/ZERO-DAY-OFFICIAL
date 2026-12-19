@@ -15,7 +15,7 @@
 - Taste Skill 2.6 design guidance read and applied to the initial visual direction.
 
 ## Remaining before launch
-- Complete management CRUD screens for all admin sections and request decision workflow.
+- Validate all admin CRUD workflows against a provisioned Supabase project, including image storage and application-to-member conversion.
 - Add an edge rate-limited application endpoint and robust server-side validation.
 - Finish tool/project detail presentation and category filtering/sorting.
 - Add complete image upload UI, safe URL validation and image lifecycle controls.
