@@ -51,11 +51,20 @@ jobs:
           echo "Health endpoint response: $health"
           echo "$health" | grep -q '"ok":true'
           device_id="nexus-ci-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-          credits="$(curl --silent --show-error -w '\\nHTTP_STATUS:%{http_code}' -H "X-Nexus-Device: $device_id" "$NEXUS_API_URL/credits")"
+          preflight="$(curl --silent --show-error -D - -o /dev/null -X OPTIONS \
+            -H "Origin: https://nexus-ai-workspace.pages.dev" \
+            -H "Access-Control-Request-Method: POST" \
+            -H "Access-Control-Request-Headers: content-type,x-nexus-device" \
+            "$NEXUS_API_URL/v1/chat/completions")"
+          echo "$preflight" | grep -qi 'Access-Control-Allow-Origin: https://nexus-ai-workspace.pages.dev'
+          credits="$(curl --silent --show-error -w '\\nHTTP_STATUS:%{http_code}' \
+            -H "Origin: https://nexus-ai-workspace.pages.dev" \
+            -H "X-Nexus-Device: $device_id" "$NEXUS_API_URL/credits")"
           echo "Credits endpoint response: $credits"
           echo "$credits" | grep -q '"remaining":25'
           response="$(curl --max-time 60 --silent --show-error -N \
             -H "Content-Type: application/json" \
+            -H "Origin: https://nexus-ai-workspace.pages.dev" \
             -H "X-Nexus-Device: $device_id" \
             -d '{"messages":[{"role":"user","content":"Reply with exactly OK."}],"stream":true}' \
             "$NEXUS_API_URL/v1/chat/completions")"
