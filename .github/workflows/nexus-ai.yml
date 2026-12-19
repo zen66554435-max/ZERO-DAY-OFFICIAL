@@ -49,7 +49,8 @@ jobs:
           echo "Health endpoint response: $health"
           echo "$health" | grep -q '"ok":true'
           device_id="nexus-ci-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-          credits="$(curl --fail --silent --show-error -H "X-Nexus-Device: $device_id" "$NEXUS_API_URL/credits")"
+          credits="$(curl --silent --show-error -w '\\nHTTP_STATUS:%{http_code}' -H "X-Nexus-Device: $device_id" "$NEXUS_API_URL/credits")"
+          echo "Credits endpoint response: $credits"
           echo "$credits" | grep -q '"remaining":25'
           response="$(curl --max-time 60 --silent --show-error -N \
             -H "Content-Type: application/json" \
