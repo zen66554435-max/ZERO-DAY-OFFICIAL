@@ -88,6 +88,9 @@ function toProviderError(err: unknown, status?: number): AiProviderError {
   if (status === 401 || status === 403) {
     return new AiProviderError('INVALID_KEY', 'مفتاح API غير صالح أو منتهي الصلاحية (خطأ 401/403).')
   }
+  if (status === 402) {
+    return new AiProviderError('NO_CREDITS', 'انتهى رصيدك المجاني على الخادم — انتقل إلى مفاتيحك الخاصة للمتابعة.')
+  }
   if (status === 429) {
     return new AiProviderError('RATE_LIMIT', 'تجاوزت حد الطلبات مؤقتًا (خطأ 429). انتظر قليلًا ثم أعد المحاولة.')
   }
