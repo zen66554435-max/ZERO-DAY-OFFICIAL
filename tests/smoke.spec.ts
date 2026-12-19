@@ -27,7 +27,7 @@ test('unknown route displays branded 404', async ({ page }) => {
 for (const width of [360, 375, 390, 430]) {
   test('home and join have no horizontal overflow at ' + width + 'px', async ({ page }) => {
     await page.setViewportSize({ width, height: 844 })
-    for (const path of ['/', '/join']) {
+    for (const path of ['/', '/about', '/tools', '/projects', '/team', '/join', '/contact']) {
       await page.goto(path)
       const dimensions = await page.evaluate(() => ({
         viewport: document.documentElement.clientWidth,
@@ -43,4 +43,11 @@ test('navigation opens the about page', async ({ page }) => {
   await page.getByRole('link', { name: 'من نحن' }).first().click()
   await expect(page).toHaveURL(/\/about$/)
   await expect(page.getByRole('heading', { name: 'الفكرة وراء الاسم.' })).toBeVisible()
+})
+
+test('admin deep links remain protected without an assigned role', async ({ page }) => {
+  for (const path of ['/admin', '/admin/members', '/admin/tools', '/admin/projects', '/admin/applications', '/admin/settings', '/admin/logs']) {
+    await page.goto(path)
+    await expect(page.getByText('منطقة الإدارة محمية')).toBeVisible()
+  }
 })
