@@ -139,8 +139,8 @@ export default {
 
       const remaining = TOTAL_CREDITS - used;
       const reader = upstream.getReader();
-      const encoder = new TextEncoder();
-      let buffer = "";
+      const decoder = new TextDecoder();
+      let scanBuffer = "";
       let sentText = false;
       let refunded = false;
       const refundOnce = async () => {
@@ -149,37 +149,38 @@ export default {
           await refundCredit(env, id);
         }
       };
+      const inspectLine = (rawLine) => {
+        const line = rawLine.trim();
+        if (!line.startsWith("data:")) return;
+        const rawData = line.slice(5).trim();
+        if (!rawData || rawData === "[DONE]") return;
+        try {
+          const payload = JSON.parse(rawData);
+          const content = extractText(payload);
+          if (content) sentText = true;
+        } catch {
+          // Ignore malformed provider chunks while passing the original stream through.
+        }
+      };
       const stream = new ReadableStream({
         async start(controller) {
-          const emitLine = (rawLine) => {
-            const line = rawLine.trim();
-            if (!line.startsWith("data:")) return;
-            const rawData = line.slice(5).trim();
-            if (!rawData || rawData === "[DONE]") return;
-            try {
-              const payload = JSON.parse(rawData);
-              const content = extractText(payload);
-              if (!content) return;
-              sentText = true;
-              controller.enqueue(encoder.encode("data: " + JSON.stringify({
-                choices: [{ index: 0, delta: { content }, finish_reason: null }]
-              }) + "\\n\\n"));
-            } catch {
-              // Ignore malformed provider chunks.
-            }
-          };
           try {
             while (true) {
               const part = await reader.read();
               if (part.done) break;
-              buffer += new TextDecoder().decode(part.value, { stream: true });
-              const lines = buffer.split("\\n");
-              buffer = lines.pop() || "";
-              for (const rawLine of lines) emitLine(rawLine);
+              scanBuffer += decoder.decode(part.value, { stream: true });
+              const lines = scanBuffer.split("\\n");
+              scanBuffer = lines.pop() || "";
+              for (const rawLine of lines) inspectLine(rawLine);
+              controller.enqueue(part.value);
             }
-            if (buffer.trim()) emitLine(buffer);
-            await refundOnce();
-            controller.enqueue(encoder.encode("data: [DONE]\\n\\n"));
+            scanBuffer += decoder.decode();
+            if (scanBuffer.trim()) inspectLine(scanBuffer);
+            if (!sentText) {
+              await refundOnce();
+              controller.error(new Error("AI provider returned no visible text."));
+              return;
+            }
             controller.close();
           } catch {
             await refundOnce();
