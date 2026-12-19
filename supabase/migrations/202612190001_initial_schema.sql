@@ -149,7 +149,7 @@ alter table public.site_settings enable row level security;
 create policy "owners manage admin roles" on public.admin_roles for all to authenticated using (private.is_owner()) with check (private.is_owner());
 create policy "admins read own role" on public.admin_roles for select to authenticated using (user_id = (select auth.uid()));
 create policy "public read published team" on public.team_members for select to anon, authenticated using (is_published or private.is_admin());
-create policy "admins manage team" on public.team_members for all to authenticated using (private.is_admin()) with check (private.is_admin());
+create policy "owner manages team roster" on public.team_members for all to authenticated using (private.is_owner()) with check (private.is_owner());
 create policy "public read published tools" on public.tools for select to anon, authenticated using (status = 'published' or private.is_admin());
 create policy "admins manage tools" on public.tools for all to authenticated using (private.is_admin()) with check (private.is_admin());
 create policy "public read published projects" on public.projects for select to anon, authenticated using (is_published or private.is_admin());
