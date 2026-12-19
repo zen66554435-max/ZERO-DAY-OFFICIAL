@@ -1,6 +1,6 @@
 const TOTAL_CREDITS = 25;
 const DAILY_IP_LIMIT = 50;
-const MODEL = "@cf/meta/llama-3.1-8b-instruct";
+const MODEL = "@cf/zai-org/glm-4.7-flash";
 const ALLOWED_ORIGIN = "https://nexus-ai-workspace.pages.dev";
 
 function cors(origin) {
