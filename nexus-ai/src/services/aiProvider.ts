@@ -487,7 +487,7 @@ export async function streamFreeMode(opts: {
   try {
     await streamOpenAiCompatible({
       endpoint: FREE_MODE.endpoint,
-      apiKey: FREE_MODE.apiKey,
+      apiKey: '',
       model: FREE_MODE.model,
       messages: opts.messages,
       signal,
@@ -508,49 +508,54 @@ export async function testProviderConnection(opts: {
   apiKeys: ApiKeys
 }): Promise<ConnectionTestResult> {
   const started = performance.now()
+  const controller = new AbortController()
+  let sawDelta = false
+  let timedOut = false
+  const timer = setTimeout(() => {
+    timedOut = true
+    controller.abort(new DOMException('Connection test timed out', 'TimeoutError'))
+  }, TEST_TIMEOUT_MS)
+
   try {
-    // طلب واحد بسيط بدون بث لقياس صلاحية المفتاح والزمن
-    const ctrl = new AbortController()
-    const { signal, cancel } = timeoutSignal(ctrl.signal, TEST_TIMEOUT_MS)
-    let resolveDone: () => void = () => {}
-    const done = new Promise<void>((r) => {
-      resolveDone = r
-    })
-    let sawDelta = false
     await streamChat({
-      messages: [
-        { role: 'user', content: 'Hi' },
-      ],
+      messages: [{ role: 'user', content: 'Reply with OK.' }],
       providerId: opts.providerId,
       model: opts.model,
       apiKeys: opts.apiKeys,
-      signal,
+      signal: controller.signal,
       onDelta: () => {
         sawDelta = true
-        ctrl.abort() // نجح الاتصال — نوقف فورًا لتوفير الرصيد
-        resolveDone()
+        controller.abort(new DOMException('Connection verified', 'AbortError'))
       },
     })
-    await done
-    cancel()
+
     return {
-      ok: true,
+      ok: sawDelta,
       latencyMs: Math.round(performance.now() - started),
       message: sawDelta
-        ? `نجح الاتصال (${Math.round(performance.now() - started)} مللي ثانية)`
-        : 'نجح الاتصال دون محتوى — تحقق من اسم النموذج.',
+        ? 'نجح الاتصال واستقبلنا أول جزء من الرد.'
+        : 'لم يُرجع النموذج أي محتوى. تحقق من اسم النموذج.',
     }
   } catch (err) {
-    if (err instanceof AiProviderError && err.code === 'ABORTED' && err.message.includes('المستخدم')) {
-      // أُوقف عمدًا بعد نجاح أول دلتا => الاتصال سليم
+    if (sawDelta) {
       return {
         ok: true,
         latencyMs: Math.round(performance.now() - started),
-        message: `نجح الاتصال (${Math.round(performance.now() - started)} مللي ثانية)`,
+        message: 'نجح الاتصال واستقبلنا أول جزء من الرد.',
       }
     }
-    const e = toProviderError(err)
-    return { ok: false, latencyMs: Math.round(performance.now() - started), message: e.message }
+
+    const message = timedOut
+      ? 'انتهت مهلة اختبار الاتصال (15 ثانية). تحقق من الشبكة أو عنوان المزود.'
+      : toProviderError(err).message
+
+    return {
+      ok: false,
+      latencyMs: Math.round(performance.now() - started),
+      message,
+    }
+  } finally {
+    clearTimeout(timer)
   }
 }
 
