@@ -108,6 +108,7 @@ create table if not exists public.join_requests (
   internal_notes text,
   reviewed_by uuid references auth.users(id),
   reviewed_at timestamptz,
+  created_member_id uuid references public.team_members(id) on delete set null,
   created_at timestamptz not null default now()
 );
 
