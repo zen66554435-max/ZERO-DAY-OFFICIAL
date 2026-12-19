@@ -141,38 +141,47 @@ export default {
       const encoder = new TextEncoder();
       let buffer = "";
       let sentText = false;
+      let refunded = false;
+      const refundOnce = async () => {
+        if (!sentText && !refunded) {
+          refunded = true;
+          await refundCredit(env, id);
+        }
+      };
       const stream = new ReadableStream({
         async start(controller) {
+          const emitLine = (rawLine) => {
+            const line = rawLine.trim();
+            if (!line.startsWith("data:")) return;
+            const rawData = line.slice(5).trim();
+            if (!rawData || rawData === "[DONE]") return;
+            try {
+              const payload = JSON.parse(rawData);
+              const content = extractText(payload);
+              if (!content) return;
+              sentText = true;
+              controller.enqueue(encoder.encode("data: " + JSON.stringify({
+                choices: [{ index: 0, delta: { content }, finish_reason: null }]
+              }) + "\\n\\n"));
+            } catch {
+              // Ignore malformed provider chunks.
+            }
+          };
           try {
             while (true) {
               const part = await reader.read();
               if (part.done) break;
               buffer += new TextDecoder().decode(part.value, { stream: true });
-              const lines = buffer.split("\n");
+              const lines = buffer.split("\\n");
               buffer = lines.pop() || "";
-              for (const rawLine of lines) {
-                const line = rawLine.trim();
-                if (!line.startsWith("data:")) continue;
-                const rawData = line.slice(5).trim();
-                if (!rawData || rawData === "[DONE]") continue;
-                try {
-                  const payload = JSON.parse(rawData);
-                  const content = extractText(payload);
-                  if (!content) continue;
-                  sentText = true;
-                  controller.enqueue(encoder.encode("data: " + JSON.stringify({
-                    choices: [{ index: 0, delta: { content }, finish_reason: null }]
-                  }) + "\n\n"));
-                } catch {
-                  // Ignore malformed provider chunks.
-                }
-              }
+              for (const rawLine of lines) emitLine(rawLine);
             }
-            if (!sentText) await refundCredit(env, id);
-            controller.enqueue(encoder.encode("data: [DONE]\n\n"));
+            if (buffer.trim()) emitLine(buffer);
+            await refundOnce();
+            controller.enqueue(encoder.encode("data: [DONE]\\n\\n"));
             controller.close();
           } catch {
-            if (!sentText) await refundCredit(env, id);
+            await refundOnce();
             controller.error(new Error("AI stream interrupted."));
           } finally {
             reader.releaseLock();
@@ -180,6 +189,7 @@ export default {
         },
         cancel() {
           reader.cancel().catch(() => {});
+          refundOnce().catch(() => {});
         },
       });
 
