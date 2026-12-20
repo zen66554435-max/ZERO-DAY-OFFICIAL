@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ShieldCheck, Trash2, X } from '@/components/icons'
+import { CheckCircle2, Trash2, X } from '@/components/icons'
 import { wipeAllLocalData } from '@/services/exportService'
 import type { ApiKeys, OperationMode, ProviderId } from '@/types'
 
