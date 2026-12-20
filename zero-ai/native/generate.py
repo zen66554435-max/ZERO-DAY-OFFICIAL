@@ -26,7 +26,7 @@ def main() -> None:
     if not args.checkpoint.is_file():
         parser.error(f"Checkpoint not found: {args.checkpoint}")
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    payload = torch.load(args.checkpoint, map_location=device, weights_only=False)
+    payload = torch.load(args.checkpoint, map_location=device, weights_only=True)
     config = ModelConfig(**payload["config"])
     model = ZeroAITransformer(config).to(device)
     model.load_state_dict(payload["model_state"])
