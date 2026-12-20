@@ -1,2 +1,3 @@
-{"path":"ar/zero-day-intro.txt","source":"ZERO DAY original documentation","license":"ZERO DAY owned content","rights_confirmed":true,"language":"ar"}
-{"path":"en/zero-day-intro.txt","source":"ZERO DAY original documentation","license":"ZERO DAY owned content","rights_confirmed":true,"language":"en"}
+{"path":"ar/zero-day-intro.txt","source":"ZERO DAY original documentation","license":"ZERO DAY owned content","rights_confirmed":true,"model_training_allowed":true,"language":"ar"}
+{"path":"en/zero-day-intro.txt","source":"ZERO DAY original documentation","license":"ZERO DAY owned content","rights_confirmed":true,"model_training_allowed":true,"language":"en"}
+{"path":"en/zero-day-engineering.txt","source":"ZERO DAY original engineering notes","license":"ZERO DAY owned content","rights_confirmed":true,"model_training_allowed":true,"language":"en"}
