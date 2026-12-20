@@ -4,6 +4,7 @@ export const onRequestGet: PagesFunction = async () => {
     model_ready: false,
     weights: "random-initialized-foundation",
     inference: "not_available",
+    external_model: false,
     training: "not_started",
     note: "لا يوجد checkpoint مدرّب بعد. لا يتم استخدام نموذج أو API خارجي."
   }, {
