@@ -8,9 +8,14 @@ from pathlib import Path
 
 import torch
 
-from .config import ModelConfig
-from .tokenizer import ByteTokenizer
-from .transformer import ZeroAITransformer
+try:
+    from .config import ModelConfig
+    from .tokenizer import ByteTokenizer
+    from .transformer import ZeroAITransformer
+except ImportError:  # direct execution: python zero-ai/native/train.py
+    from config import ModelConfig
+    from tokenizer import ByteTokenizer
+    from transformer import ZeroAITransformer
 
 
 def load_corpus(data_dir: Path) -> list[int]:
