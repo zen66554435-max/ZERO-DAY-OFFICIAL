@@ -1,0 +1,21 @@
+Defensive Cybersecurity and Responsible Testing — ZERO AI bilingual corpus draft
+
+Cybersecurity is the disciplined management of risks to the confidentiality, integrity, and availability of information and systems. It combines people, processes, architecture, and technology. A practical program identifies important assets, likely threats, weaknesses, business impact, and controls that reduce risk to an acceptable level.
+
+Security testing requires explicit authorization. A written scope should identify the owner, target systems, permitted methods, time window, safety limits, and reporting process. Public reachability is not permission. If authorization or scope is ambiguous, stop and obtain clarification before interacting with the system. Testing should minimize impact and must not expose unrelated users' data.
+
+A safe assessment starts with authorized discovery and a clear inventory. Validate findings with the least intrusive method that can establish the issue. Scanner output is a hypothesis, not proof: false positives and environmental differences are common. Record reproducible evidence, affected assets, prerequisites, likely impact, and confidence. Do not claim exploitation or remediation without evidence.
+
+Web applications must enforce authentication and authorization on the server. Never trust a user identifier, role, price, or permission flag merely because it came from a browser. For each operation, establish the authenticated principal, check the action against policy, and verify access to the specific object. Hiding a control in the interface is not an access-control mechanism.
+
+Least privilege limits the damage caused by compromised accounts and software. Give each identity only the permissions required for its task, separate administrative duties, protect privileged accounts with strong authentication, and review access regularly. Store credentials in a managed secret store, rotate exposed secrets, and prevent tokens from entering source code, build logs, analytics, or client bundles.
+
+Incident response should be practiced before an incident occurs. Prepare roles and communication paths, detect and analyze suspicious activity, contain the threat, remove its cause, restore services, and document lessons. Preserve relevant evidence and timestamps. If a credential may be compromised, revoke or rotate it through the owning system, determine its scope, and review audit records for misuse.
+
+Encryption in transit protects communication when certificates and peer identities are validated correctly. Encryption at rest can reduce exposure from lost storage media, but it does not replace access control, secure application design, or key management. Protect keys separately, restrict their use, and plan rotation and recovery.
+
+Vulnerability disclosure should help owners reproduce and fix a problem without unnecessarily increasing risk to users. A report should include scope, impact, safe reproduction steps, affected versions, and practical remediation. Coordinate disclosure with the owner and avoid publishing personal information, credentials, or exploit material that is not necessary for responsible remediation.
+
+Security decisions should consider context rather than relying on a severity score alone. Assess exposure, exploit prerequisites, asset criticality, existing controls, and plausible impact. Prioritize fixes transparently, document accepted residual risk, identify the approving owner, and set a review date.
+
+This draft is focused on defensive practice and authorized testing. It is not a complete security curriculum and must be supplemented with reviewed examples, counterexamples, and safety evaluations before use in model training.

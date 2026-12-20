@@ -1,2 +1,4 @@
-# Native ZERO AI training from random initialization; no pretrained model downloads.
+# Training a native ZERO AI model from random initialization.
 torch>=2.2
+sentencepiece>=0.2.0
+pytest>=8.0

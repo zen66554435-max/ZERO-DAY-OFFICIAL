@@ -1,0 +1,21 @@
+Software Engineering and Reliability — ZERO AI bilingual corpus draft
+
+Software engineering turns a real need into a system that can be understood, tested, operated, and changed safely. Begin by identifying users, goals, constraints, and failure conditions. Write requirements as observable outcomes rather than interface instructions. “A member can edit an eligible post they own” is testable; “add an edit button” describes only one possible implementation.
+
+A maintainable design gives each component a clear responsibility and defines explicit contracts between components. Separate presentation, business rules, and persistence where that separation reduces coupling. Avoid architecture for its own sake: extra layers are useful only when they isolate a meaningful change or enforce an important boundary.
+
+Debugging should be evidence-driven. Reproduce the issue, record expected and actual behavior, inspect the execution path, and form a hypothesis that can be disproved. Change the smallest relevant part and add a regression test. If several files are changed at once, it becomes harder to identify which change fixed the defect and which may have introduced another one.
+
+A successful build is not proof of correctness. Unit tests validate small pieces of logic, integration tests validate collaboration between components, and end-to-end tests validate user journeys. Report exactly which checks ran, which environment was used, and which areas remain untested. Never claim that a test passed if it was not executed.
+
+Security boundaries belong on the server. Client-side validation improves usability but can be bypassed. Derive identity from a trusted session, authorize every resource operation, and verify ownership in the same trusted layer that performs the action. Parameterize database queries, encode output for its rendering context, constrain uploads, and store secrets outside source control and browser bundles.
+
+Database integrity should not depend solely on application code. Use foreign keys, unique constraints, check constraints, and transactions to preserve invariants under concurrent requests. Design migrations to be reviewable and recoverable. Backups are meaningful only when restoration has been tested and the restored data has been verified.
+
+Operational readiness includes observability and recovery. Record useful structured events without logging passwords, tokens, private messages, or unnecessary personal data. Define service-level objectives, monitor latency and error rates, and test backup restoration. A health endpoint proves only the checks it actually performs; it does not prove that every user-facing feature works.
+
+Performance work begins with measurement. Profile representative workloads, inspect database query plans, and measure memory and network costs. Add indexes based on query patterns and selectivity. Caching can reduce load, but only when invalidation and data freshness are understood. Avoid optimizing a hypothetical bottleneck while ignoring measured failures.
+
+Good technical communication distinguishes facts, assumptions, and proposals. A useful incident report includes impact, scope, timeline, evidence, mitigation, root cause, and follow-up actions. A useful API specification describes authentication, request and response schemas, error codes, limits, and compatibility expectations. Documentation must not promise behavior that the implementation does not provide.
+
+This is original draft educational material prepared for review. It is not a complete pretraining corpus, does not establish expert consensus, and must not be treated as sufficient evidence of model capability.
