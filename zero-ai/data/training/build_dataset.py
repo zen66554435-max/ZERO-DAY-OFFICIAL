@@ -5,16 +5,21 @@ import argparse
 import hashlib
 import json
 import re
+import random
 from collections import Counter
 from pathlib import Path, PurePosixPath
 
 MAX_FILE_BYTES = 5_000_000
 MIN_DOCUMENT_CHARS = 100
-SPLIT_BUCKETS = {"train": 80, "validation": 10, "test": 10}
+SPLIT_BUCKETS = {"train": 90, "validation": 5, "test": 5}
 SECRET_PATTERNS = [
     re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"),
     re.compile(r"(?i)\b(?:api[_-]?key|secret|access[_-]?token|password)\s*[:=]\s*['\"][^'\"]{8,}"),
     re.compile(r"(?i)\b(?:gh[pousr]_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9_-]{20,})\b"),
+]
+PII_PATTERNS = [
+    re.compile(r"\\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}\\b", re.I),
+    re.compile(r"(?<!\\w)(?:\\+?\\d[\\d .()/-]{7,}\\d)(?!\\w)"),
 ]
 
 
@@ -31,7 +36,7 @@ def load_manifest(path: Path) -> dict[str, dict]:
             item = json.loads(line)
         except json.JSONDecodeError as exc:
             raise ValueError(f"Invalid JSON in manifest line {line_number}: {exc}") from exc
-        required = {"path", "source", "license", "rights_confirmed", "language"}
+        required = {"path", "source", "license", "rights_confirmed", "model_training_allowed", "language"}
         if not isinstance(item, dict) or not required.issubset(item):
             raise ValueError(f"Manifest line {line_number} must include {sorted(required)}")
         relative = item["path"]
@@ -46,19 +51,12 @@ def load_manifest(path: Path) -> dict[str, dict]:
             raise ValueError(f"Missing source/license on manifest line {line_number}")
         if item["rights_confirmed"] is not True:
             raise ValueError(f"Training rights are not confirmed for {relative}")
+        if item["model_training_allowed"] is not True:
+            raise ValueError(f"Model training is not allowed for {relative}")
         if item["language"] not in {"ar", "en", "mixed"}:
             raise ValueError(f"Unsupported language label for {relative}")
         records[relative] = item
     return records
-
-
-def split_for(relative_path: str, content_hash: str, seed: str) -> str:
-    bucket = int(hashlib.sha256(f"{seed}:{relative_path}:{content_hash}".encode()).hexdigest()[:8], 16) % 100
-    if bucket < SPLIT_BUCKETS["train"]:
-        return "train"
-    if bucket < SPLIT_BUCKETS["train"] + SPLIT_BUCKETS["validation"]:
-        return "validation"
-    return "test"
 
 
 def build_dataset(raw_dir: Path, manifest_path: Path, output_dir: Path, seed: str = "zero-ai-v1") -> dict:
@@ -86,8 +84,7 @@ def build_dataset(raw_dir: Path, manifest_path: Path, output_dir: Path, seed: st
             old.unlink()
 
     seen_hashes: set[str] = set()
-    stats = {name: {"documents": 0, "characters": 0, "languages": Counter()} for name in SPLIT_BUCKETS}
-    source_report = []
+    documents = []
     for relative in sorted(manifest):
         path = (raw_dir / relative).resolve()
         if raw_dir not in path.parents:
@@ -95,22 +92,48 @@ def build_dataset(raw_dir: Path, manifest_path: Path, output_dir: Path, seed: st
         if path.stat().st_size > MAX_FILE_BYTES:
             raise ValueError(f"File exceeds {MAX_FILE_BYTES} bytes: {relative}")
         raw = path.read_bytes()
-        if b"\x00" in raw:
+        if b"\\x00" in raw:
             raise ValueError(f"Binary file rejected: {relative}")
         text = raw.decode("utf-8-sig", errors="strict")
-        text = "\n".join(line.rstrip() for line in text.replace("\r\n", "\n").replace("\r", "\n").split("\n")).strip()
+        text = "\\n".join(line.rstrip() for line in text.replace("\\r\\n", "\\n").replace("\\r", "\\n").split("\\n")).strip()
         if len(text) < MIN_DOCUMENT_CHARS:
             raise ValueError(f"Document is too short (<{MIN_DOCUMENT_CHARS} chars): {relative}")
         if any(pattern.search(text) for pattern in SECRET_PATTERNS):
             raise ValueError(f"Potential secret detected; rejected: {relative}")
+        if any(pattern.search(text) for pattern in PII_PATTERNS):
+            raise ValueError(f"Potential personal data detected; rejected: {relative}")
         content_hash = digest(text.encode("utf-8"))
         if content_hash in seen_hashes:
             raise ValueError(f"Duplicate document rejected: {relative}")
         seen_hashes.add(content_hash)
+        documents.append({
+            "path": relative,
+            "text": text,
+            "content_hash": content_hash,
+            "output_name": hashlib.sha256(relative.encode("utf-8")).hexdigest()[:16] + ".txt",
+        })
 
-        split = split_for(relative, content_hash, seed)
-        output_name = hashlib.sha256(relative.encode("utf-8")).hexdigest()[:16] + ".txt"
-        (output_dir / split / output_name).write_text(text + "\n", encoding="utf-8")
+    if len(documents) < 3:
+        raise ValueError("At least 3 distinct approved documents are required for non-empty train/validation/test splits.")
+
+    # Shuffle whole documents with a fixed seed; never split chunks from one document across sets.
+    ordered = sorted(documents, key=lambda item: item["path"])
+    random.Random(str(seed)).shuffle(ordered)
+    validation_count = max(1, round(len(ordered) * 0.05))
+    test_count = max(1, round(len(ordered) * 0.05))
+    train_count = len(ordered) - validation_count - test_count
+    if train_count < 1:
+        raise ValueError("Not enough approved documents for three non-empty dataset splits.")
+
+    stats = {name: {"documents": 0, "characters": 0, "languages": Counter()} for name in SPLIT_BUCKETS}
+    source_report = []
+    for index, document in enumerate(ordered):
+        split = ("train" if index < train_count else
+                 "validation" if index < train_count + validation_count else "test")
+        relative = document["path"]
+        text = document["text"]
+        content_hash = document["content_hash"]
+        (output_dir / split / document["output_name"]).write_text(text + "\\n", encoding="utf-8")
         stats[split]["documents"] += 1
         stats[split]["characters"] += len(text)
         stats[split]["languages"][manifest[relative]["language"]] += 1
@@ -137,7 +160,7 @@ def build_dataset(raw_dir: Path, manifest_path: Path, output_dir: Path, seed: st
             } for name, value in stats.items()
         },
         "sources": source_report,
-        "warning": "Document-level deterministic split; small corpora may not populate every split. Review rights and quality before training.",
+        "warning": "Human review of rights and quality is mandatory. Automated secret/PII screening is incomplete.",
     }
     (output_dir / "dataset-report.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
