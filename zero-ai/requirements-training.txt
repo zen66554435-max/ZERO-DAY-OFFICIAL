@@ -1,0 +1,2 @@
+# Native ZERO AI training from random initialization; no pretrained model downloads.
+torch>=2.2
