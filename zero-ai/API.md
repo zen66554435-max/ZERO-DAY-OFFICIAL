@@ -16,3 +16,13 @@ cd zero-ai && uvicorn api.app:app --host 127.0.0.1 --port 8000
 - Keep the approval flag false for randomly initialized or merely smoke-trained checkpoints.
 
 This is a base language model, not instruction-tuned. Training on a tiny corpus does not make it a capable assistant. Do not enable production inference until bilingual evaluation, safety checks, and quality review pass.
+
+## Held-out language-model evaluation
+
+After training, evaluate only on a separately generated `validation/` or `test/` split:
+
+```bash
+python zero-ai/native/evaluate.py --checkpoint zero-ai/data/training/checkpoints/zero-ai-small.pt --data-dir zero-ai/data/training/processed/validation
+```
+
+The report includes mean cross-entropy and perplexity. These are training diagnostics, not proof that the base model follows instructions or provides useful assistant responses. Keep production inference disabled until Arabic and English evaluations and qualitative safety reviews pass.
