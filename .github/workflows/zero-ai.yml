@@ -1,7 +1,7 @@
 name: ZERO AI Foundation
 on:
   push:
-    branches: [agent/zero-ai-foundation]
+    branches: [agent/zero-ai-foundation, agent/zero-ai-native-model, agent/zero-ai-dataset-pipeline]
     paths:
       - "zero-ai/**"
       - ".github/workflows/zero-ai.yml"
