@@ -6,7 +6,7 @@ import os
 import sys
 from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import Literal
+from typing import Literal, Any
 
 import torch
 from fastapi import FastAPI, HTTPException
@@ -18,10 +18,12 @@ sys.path.insert(0, str(ROOT))
 from native.config import ModelConfig
 from native.tokenizer import BOS, ByteTokenizer
 from native.transformer import ZeroAITransformer
+from native.modern_model import ZeroAIModernLM
 from retrieval.lexical import search as lexical_search
 
 CHECKPOINT = Path(os.getenv("ZERO_AI_CHECKPOINT", ROOT / "data/training/checkpoints/zero-ai-small.pt"))
 RAG_INDEX = Path(os.getenv("ZERO_AI_RAG_INDEX", ROOT / "data/processed/chunks.jsonl"))
+TOKENIZER_PATH = Path(os.getenv("ZERO_AI_TOKENIZER", ROOT / "data/training/tokenizer/zero-ai-bilingual.model"))
 MODEL_APPROVED = os.getenv("ZERO_AI_MODEL_APPROVED", "false").lower() == "true"
 ALLOWED_ORIGINS = [x.strip() for x in os.getenv("ZERO_AI_ALLOWED_ORIGINS", "").split(",") if x.strip()]
 MAX_HISTORY = 12
@@ -46,8 +48,9 @@ class ChatResponse(BaseModel):
 
 class Engine:
     def __init__(self):
-        self.model: ZeroAITransformer | None = None
-        self.tokenizer = ByteTokenizer()
+        self.model: Any | None = None
+        self.tokenizer: Any = ByteTokenizer()
+        self.model_kind = "legacy-byte-prototype"
         self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
         self.records: list[dict] = []
         self.training: dict = {}
@@ -55,13 +58,23 @@ class Engine:
     def load(self) -> None:
         if CHECKPOINT.is_file():
             payload = torch.load(CHECKPOINT, map_location=self.device, weights_only=True)
-            config = ModelConfig(**payload["config"])
-            config.validate()
-            model = ZeroAITransformer(config).to(self.device)
+            if "model_config" in payload:
+                if not TOKENIZER_PATH.is_file():
+                    raise RuntimeError(f"Modern ZERO AI tokenizer not found: {TOKENIZER_PATH}")
+                import sentencepiece as spm
+                self.tokenizer = spm.SentencePieceProcessor(model_file=str(TOKENIZER_PATH))
+                model = ZeroAIModernLM(**payload["model_config"]).to(self.device)
+                self.model_kind = "modern-bilingual-native"
+                self.training = {"steps": payload.get("step", 0)}
+            else:
+                config = ModelConfig(**payload["config"])
+                config.validate()
+                model = ZeroAITransformer(config).to(self.device)
+                self.model_kind = "legacy-byte-prototype"
+                self.training = payload.get("training", {})
             model.load_state_dict(payload["model_state"])
             model.eval()
             self.model = model
-            self.training = payload.get("training", {})
         if RAG_INDEX.is_file():
             with RAG_INDEX.open(encoding="utf-8") as handle:
                 self.records = [json.loads(line) for line in handle if line.strip()]
@@ -74,6 +87,16 @@ class Engine:
     def generate(self, prompt: str, max_new_tokens: int, temperature: float) -> str:
         if not self.ready or self.model is None:
             raise RuntimeError("ZERO AI model is not approved for inference.")
+        if self.model_kind == "modern-bilingual-native":
+            ids = self.tokenizer.encode(prompt, out_type=int)
+            bos = self.tokenizer.bos_id()
+            if bos >= 0:
+                ids = [bos] + ids
+            ids = ids[-self.model.config["block_size"]:]
+            input_ids = torch.tensor([ids], dtype=torch.long, device=self.device)
+            output = self.model.generate(input_ids, max_new_tokens=max_new_tokens, temperature=temperature)
+            generated = output[0, input_ids.shape[1]:].tolist()
+            return self.tokenizer.decode(generated).strip()
         ids = self.tokenizer.encode(prompt, add_special_tokens=False)
         ids = ids[-self.model.config.block_size:]
         input_ids = torch.tensor([ids or [BOS]], dtype=torch.long, device=self.device)
@@ -106,6 +129,7 @@ def health():
         "training_steps": engine.training.get("steps", 0),
         "rag_documents": len(engine.records),
         "provider": "native-zero-ai",
+        "architecture": engine.model_kind,
         "external_model": False,
     }
 
