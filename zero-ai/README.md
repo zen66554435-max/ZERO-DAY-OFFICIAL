@@ -1,0 +1,44 @@
+# ZERO AI — ZERO DAY
+
+ZERO AI is the team's independent AI application layer: an openly attributed base language model plus a bilingual (Arabic/English) retrieval-augmented knowledge system. The project does **not** claim that the base model was trained from scratch.
+
+## Current phase: safe knowledge ingestion
+
+This first foundation release:
+- scans text-like files in the repository without modifying source files;
+- skips secrets, binaries, generated folders, Git metadata, and its own output;
+- normalizes text conservatively and splits it into bounded, overlap-aware chunks;
+- writes JSONL chunks with source paths, stable IDs, language hints, and content hashes;
+- includes deterministic tests and a small retrieval baseline for evaluation.
+
+No model weights, embeddings, or external API calls are required for this phase.
+
+## Requirements
+
+- Python 3.10+
+- Standard library only
+
+## Build the local knowledge corpus
+
+From the repository root:
+
+```bash
+python -m unittest discover -s zero-ai/tests -v
+python zero-ai/ingestion/build_corpus.py --root . --output zero-ai/data/processed/chunks.jsonl
+```
+
+The corpus is generated locally and is intentionally not committed. Review source licensing and remove private or sensitive material before indexing or publishing any corpus.
+
+## Design
+
+1. **Ingestion:** allowlisted text formats, conservative cleanup, deterministic chunk IDs.
+2. **Retrieval:** baseline lexical search for repeatable evaluation; embeddings/vector search will be added only after benchmark fixtures exist.
+3. **Generation:** adapter interface will connect a selected open-weight bilingual model. Model name and license must always be disclosed.
+4. **Evaluation:** fixed Arabic/English questions, expected source paths, retrieval recall, and answer-grounding checks.
+
+## Safety and data policy
+
+- Never ingest `.env`, credentials, private keys, tokens, database dumps, or user-private data.
+- Do not commit generated corpora, indexes, model weights, or secrets.
+- Repository text is not automatically training data. Respect copyright, licenses, attribution, and data permissions.
+- RAG provides access to retrieved knowledge; it does not retrain or change model weights.
