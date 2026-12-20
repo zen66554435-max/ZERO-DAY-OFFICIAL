@@ -1,27 +1,19 @@
 # ZERO AI — ZERO DAY
 
-ZERO AI is the team's independent AI application layer: an openly attributed base language model plus a bilingual (Arabic/English) retrieval-augmented knowledge system. The project does **not** claim that the base model was trained from scratch.
+ZERO AI is being developed as a native bilingual language model by ZERO DAY. The active generation track is a decoder-only Transformer initialized with random weights and trained by the team from reviewed data. It does **not** use or wrap a third-party pretrained language model or external inference API.
 
-## Current phase: bilingual RAG foundation
+## Current phase: native model foundation
 
-This first foundation release:
-- scans text-like files in the repository without modifying source files;
-- skips secrets, binaries, generated folders, Git metadata, and its own output;
-- normalizes text conservatively and splits it into bounded, overlap-aware chunks;
-- writes JSONL chunks with source paths, stable IDs, language hints, and content hashes;
-- includes deterministic tests and a lexical retrieval baseline.
-- optionally builds a local semantic index with intfloat/multilingual-e5-small and FAISS (CPU);
-- answers questions using retrieved context and a locally hosted Ollama model, with source-path citations and abstention when context is insufficient.
-- includes a bilingual evaluation fixture and a Recall@K evaluator.
+Implemented on the `agent/zero-ai-native-model` development branch:
+- a UTF-8 byte tokenizer for Arabic and English;
+- a small causal Transformer architecture with randomly initialized weights;
+- a local training loop that reads team-provided UTF-8 text files;
+- a local generation script that loads only ZERO AI checkpoints;
+- a training-data policy and bilingual tokenizer tests.
 
-Semantic indexing downloads an open-weight embedding model on first use; no paid API is required.
+The existing repository knowledge ingestion and lexical retrieval remain available as a separate RAG support layer. RAG does not train the model and does not replace its language-model weights.
 
-## Requirements
-
-- Python 3.10+
-- Standard library only
-
-## Build the local knowledge corpus
+## Run the tests
 
 From the repository root:
 
@@ -30,22 +22,29 @@ python -m unittest discover -s zero-ai/tests -v
 python zero-ai/ingestion/build_corpus.py --root . --output zero-ai/data/processed/chunks.jsonl
 ```
 
-The corpus is generated locally and is intentionally not committed. Review source licensing and remove private or sensitive material before indexing or publishing any corpus.
+## Train ZERO AI from scratch
 
-## Run the local question-answer CLI
+Install PyTorch:
 
-See [LOCAL-RUN.md](LOCAL-RUN.md) for installation and commands. Generation runs against a local Ollama service by default; no paid inference API is configured.
+```bash
+python -m pip install -r zero-ai/requirements-training.txt
+```
 
-## Design
+Add reviewed, licensed UTF-8 `.txt` files under `zero-ai/data/training/raw/`, then run:
 
-1. **Ingestion:** allowlisted text formats, conservative cleanup, deterministic chunk IDs.
-2. **Retrieval:** lexical baseline plus optional multilingual E5 embeddings and FAISS inner-product search.
-3. **Generation:** local Ollama adapter (default: qwen2.5:1.5b) receives retrieved passages only, follows Arabic/English language matching, cites source paths, and is instructed to abstain when evidence is missing. The base model and its license must be disclosed by the operator.
-4. **Evaluation:** fixed Arabic/English questions, expected source paths, retrieval recall, and answer-grounding checks.
+```bash
+python zero-ai/native/train.py --data-dir zero-ai/data/training/raw --output zero-ai/data/training/checkpoints/zero-ai-small.pt --steps 2000
+python zero-ai/native/generate.py --checkpoint zero-ai/data/training/checkpoints/zero-ai-small.pt --prompt "مرحباً، أنا ZERO AI"
+```
 
-## Safety and data policy
+## Honest capability status
 
-- Never ingest `.env`, credentials, private keys, tokens, database dumps, or user-private data.
-- Do not commit generated corpora, indexes, model weights, or secrets.
-- Repository text is not automatically training data. Respect copyright, licenses, attribution, and data permissions.
-- RAG provides access to retrieved knowledge; it does not retrain or change model weights.
+This is an architecture and training-pipeline foundation, **not a capable pretrained assistant yet**. No production training corpus or trained checkpoint is included. A small random-initialized model trained on a tiny text collection will not behave like ChatGPT. Meaningful bilingual pretraining requires a large, legally usable, high-quality dataset, extensive compute, evaluation, and iterative training. The user's 8 GB RAM / GTX 1650 Ti laptop can be used for code checks and very small experiments, but is not sufficient for training a competitive general-purpose model from scratch.
+
+## Data and security policy
+
+- Never train on secrets, credentials, private conversations, or confidential data.
+- Do not commit raw datasets, checkpoints, or model weights.
+- Record dataset provenance, license, language balance, quality review, and deduplication.
+- Repository files are not automatically approved training data.
+- Keep user-facing claims aligned with measured evaluation results.
