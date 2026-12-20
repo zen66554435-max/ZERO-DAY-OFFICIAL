@@ -6,9 +6,14 @@ from pathlib import Path
 
 import torch
 
-from .config import ModelConfig
-from .tokenizer import BOS, ByteTokenizer
-from .transformer import ZeroAITransformer
+try:
+    from .config import ModelConfig
+    from .tokenizer import BOS, ByteTokenizer
+    from .transformer import ZeroAITransformer
+except ImportError:  # direct execution: python zero-ai/native/generate.py
+    from config import ModelConfig
+    from tokenizer import BOS, ByteTokenizer
+    from transformer import ZeroAITransformer
 
 
 def main() -> None:
