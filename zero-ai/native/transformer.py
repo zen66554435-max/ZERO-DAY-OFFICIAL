@@ -3,7 +3,10 @@ from __future__ import annotations
 
 import torch
 from torch import nn
-from .config import ModelConfig
+try:
+    from .config import ModelConfig
+except ImportError:  # direct execution from zero-ai/native
+    from config import ModelConfig
 
 
 class CausalBlock(nn.Module):
