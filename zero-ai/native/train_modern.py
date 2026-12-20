@@ -43,7 +43,8 @@ def save_checkpoint(path, model, optimizer, step, args, tokenizer_path):
         "step": step,
         "seed": args.seed,
         "tokenizer_model": str(tokenizer_path),
-        "training_config": vars(args) | {"data_dir": str(args.data_dir), "output": str(args.output)},
+        "training_config": {key: (str(value) if isinstance(value, Path) else value)
+                            for key, value in vars(args).items()},
         "from_scratch": True,
         "approved_for_inference": False,
     }, path)
