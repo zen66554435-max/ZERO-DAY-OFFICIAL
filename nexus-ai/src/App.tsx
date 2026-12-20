@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Menu, MessageSquare } from '@/components/icons'
 import { Sidebar } from '@/components/Sidebar'
 import { ChatArea } from '@/components/ChatArea'
@@ -71,19 +71,9 @@ export default function App() {
   // إذا اختار المستخدم BYOK دون مفتاح وحاول الإرسال — تفتح الإعدادات تلقائيًا
   const handleSend = useCallback(
     (text: string, attachments: Parameters<typeof chat.send>[1]) => {
-      if (mode === 'byok') {
-        const p = providerId
-        const hasKey =
-          (p !== 'custom' && Boolean(keys[p as 'openai'])) ||
-          (p === 'custom' && Boolean(keys.custom.baseUrl))
-        if (!hasKey) {
-          setSettingsOpen(true)
-          return
-        }
-      }
       chat.send(text, attachments)
     },
-    [mode, providerId, keys, chat],
+    [chat],
   )
 
   const providerLabel = 'نواة ZERO DAY'
@@ -171,7 +161,7 @@ export default function App() {
           onPrefillConsumed={() => setPrefill(null)}
           placeholder={
             mode === 'free' && credits.remaining <= 0
-              ? 'انتهى رصيدك المجاني — أضف مفتاحك من الإعدادات للمتابعة…'
+              ? 'وصلت إلى حد الاستخدام الحالي لـ Zero AI. حاول لاحقًا.'
               : undefined
           }
         />
