@@ -4,14 +4,16 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 
 from ollama_adapter import generate
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "retrieval"))
 from search_vector import search
 
 
 def answer(question: str, index: Path, metadata: Path, model: str, limit: int = 5) -> dict:
-    contexts = search(question, index, metadata, limit=limit)
+    contexts = search(\n        question, index, metadata,\n        model_name="intfloat/multilingual-e5-small", limit=limit\n    )
     if not contexts:
         return {
             "answer": "لا توجد معلومات مسترجعة كافية للإجابة من قاعدة المعرفة. / No relevant knowledge was retrieved.",
