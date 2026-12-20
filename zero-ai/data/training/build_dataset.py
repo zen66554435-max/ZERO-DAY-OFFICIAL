@@ -18,8 +18,8 @@ SECRET_PATTERNS = [
     re.compile(r"(?i)\b(?:gh[pousr]_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9_-]{20,})\b"),
 ]
 PII_PATTERNS = [
-    re.compile(r"\\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}\\b", re.I),
-    re.compile(r"(?<!\\w)(?:\\+?\\d[\\d .()/-]{7,}\\d)(?!\\w)"),
+    re.compile(r"\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b", re.I),
+    re.compile(r"(?<!\w)(?:\+?\d[\d .()/-]{7,}\d)(?!\w)"),
 ]
 
 
@@ -92,10 +92,10 @@ def build_dataset(raw_dir: Path, manifest_path: Path, output_dir: Path, seed: st
         if path.stat().st_size > MAX_FILE_BYTES:
             raise ValueError(f"File exceeds {MAX_FILE_BYTES} bytes: {relative}")
         raw = path.read_bytes()
-        if b"\\x00" in raw:
+        if b"\x00" in raw:
             raise ValueError(f"Binary file rejected: {relative}")
         text = raw.decode("utf-8-sig", errors="strict")
-        text = "\\n".join(line.rstrip() for line in text.replace("\\r\\n", "\\n").replace("\\r", "\\n").split("\\n")).strip()
+        text = "\n".join(line.rstrip() for line in text.replace("\r\n", "\n").replace("\r", "\n").split("\n")).strip()
         if len(text) < MIN_DOCUMENT_CHARS:
             raise ValueError(f"Document is too short (<{MIN_DOCUMENT_CHARS} chars): {relative}")
         if any(pattern.search(text) for pattern in SECRET_PATTERNS):
@@ -133,7 +133,7 @@ def build_dataset(raw_dir: Path, manifest_path: Path, output_dir: Path, seed: st
         relative = document["path"]
         text = document["text"]
         content_hash = document["content_hash"]
-        (output_dir / split / document["output_name"]).write_text(text + "\\n", encoding="utf-8")
+        (output_dir / split / document["output_name"]).write_text(text + "\n", encoding="utf-8")
         stats[split]["documents"] += 1
         stats[split]["characters"] += len(text)
         stats[split]["languages"][manifest[relative]["language"]] += 1
