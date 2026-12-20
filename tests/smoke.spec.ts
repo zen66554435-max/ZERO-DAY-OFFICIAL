@@ -52,3 +52,12 @@ test('admin deep links remain protected without an assigned role', async ({ page
     await expect(page.getByText('منطقة الإدارة محمية')).toBeVisible()
   }
 })
+
+test('ZERO AI readiness endpoint does not claim an untrained model is ready', async ({ request }) => {
+  const response = await request.get('/api/zero-ai/status')
+  expect(response.status()).toBe(200)
+  const body = await response.json()
+  expect(body.product).toBe('ZERO AI')
+  expect(body.model_ready).toBe(false)
+  expect(body.external_model).toBeUndefined()
+})
