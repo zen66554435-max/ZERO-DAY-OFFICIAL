@@ -6,7 +6,7 @@ This FastAPI service loads only a locally trained ZERO AI checkpoint. It never c
 
 ```bash
 python -m pip install -r zero-ai/requirements-serving.txt
-uvicorn zero-ai.api.app:app --host 127.0.0.1 --port 8000
+cd zero-ai && uvicorn api.app:app --host 127.0.0.1 --port 8000
 ```
 
 - `GET /health`: readiness, checkpoint and RAG-index status.
