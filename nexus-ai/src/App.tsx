@@ -9,7 +9,7 @@ import { ThemeToggle } from '@/components/ThemeToggle'
 import { CreditBadge } from '@/components/CreditBadge'
 import { useTheme } from '@/hooks/useTheme'
 import { useCredits } from '@/hooks/useCredits'
-import { useApiKeys } from '@/hooks/useApiKeys'
+import { EMPTY_API_KEYS } from '@/hooks/useApiKeys'
 import { useChat } from '@/hooks/useChat'
 import { useLocalStorage } from '@/hooks/useLocalStorage'
 import { PROVIDERS } from '@/config/providers'
@@ -27,12 +27,13 @@ export default function App() {
   const credits = useCredits()
 
   // مفاتيح BYOK
-  const { keys, setKey, setCustomConfig, clearAll: clearKeys, hasAnyKey } = useApiKeys()
+  const keys = EMPTY_API_KEYS
+  const hasAnyKey = false
 
   // اختيار المزود والنموذج (محفوظ محليًا)
   const [mode, setMode] = useLocalStorage<OperationMode>(
-    'nexus.mode',
-    credits.freeModeAvailable ? 'free' : 'byok',
+    'zero-ai.mode',
+    'free',
   )
   const [providerId, setProviderId] = useLocalStorage<ProviderId>('nexus.provider', 'openai')
   const [model, setModel] = useLocalStorage<string>('nexus.model', PROVIDERS.openai.models[0].id)
@@ -86,10 +87,7 @@ export default function App() {
     [mode, providerId, keys, chat],
   )
 
-  const providerLabel = useMemo(
-    () => (mode === 'free' ? 'الوضع المجاني' : PROVIDERS[providerId].label),
-    [mode, providerId],
-  )
+  const providerLabel = 'نواة ZERO DAY'
 
   return (
     <div className="flex h-screen w-full overflow-hidden bg-surface-primary">
@@ -133,11 +131,11 @@ export default function App() {
             </div>
             <div className="min-w-0">
               <h1 className="truncate text-sm font-extrabold text-ink-primary">
-                {chat.activeConversation?.title ?? 'Nexus AI'}
+                {chat.activeConversation?.title ?? 'Zero AI'}
               </h1>
               <p className="truncate text-[10px] text-ink-muted" dir="auto">
                 {providerLabel}
-                {mode === 'byok' && (
+                {false && mode === 'byok' && (
                   <>
                     {' · '}
                     <span dir="ltr">{model || '—'}</span>
@@ -175,9 +173,7 @@ export default function App() {
           placeholder={
             mode === 'free' && credits.remaining <= 0
               ? 'انتهى رصيدك المجاني — أضف مفتاحك من الإعدادات للمتابعة…'
-              : mode === 'byok' && !hasAnyKey
-                ? 'أضف مفتاح API من الإعدادات لبدء الدردشة…'
-                : undefined
+              : undefined
           }
         />
       </main>
@@ -187,15 +183,15 @@ export default function App() {
         open={settingsOpen}
         onClose={() => setSettingsOpen(false)}
         mode={mode}
-        onModeChange={setMode}
+        onModeChange={() => setMode('free')}
         providerId={providerId}
         onProviderChange={setProviderId}
         model={model}
         onModelChange={setModel}
         apiKeys={keys}
-        onApiKeyChange={setKey}
-        onCustomConfigChange={setCustomConfig}
-        onClearKeys={clearKeys}
+        onApiKeyChange={() => undefined}
+        onCustomConfigChange={() => undefined}
+        onClearKeys={() => undefined}
         freeModeAvailable={credits.freeModeAvailable}
         remainingCredits={credits.remaining}
         totalCredits={credits.total}
