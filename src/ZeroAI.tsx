@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ArrowUpRight, BrainCircuit, Database, FlaskConical, Github, ShieldCheck, Sparkles } from 'lucide-react'
+import { ArrowUpRight, BrainCircuit, Code2, Database, FlaskConical, ShieldCheck, Sparkles } from 'lucide-react'
 
 type ModelStatus = {
   product: string
@@ -48,7 +48,7 @@ export default function ZeroAI() {
           <h1>ذكاءٌ نصنعه<br/><em>من الصفر.</em></h1>
           <p>ZERO AI مشروع نموذج لغوي مستقل ثنائي اللغة، تطوره ZERO DAY بأوزان ومعمارية خاصة، دون الاعتماد على نماذج جاهزة أو مفاتيح API لمزوّد خارجي.</p>
           <div className="zeroai-links">
-            <a href="https://github.com/zen66554435-max/ZERO-DAY-OFFICIAL/tree/main/zero-ai" target="_blank" rel="noreferrer"><Github size={17}/> مستودع التطوير <ArrowUpRight size={15}/></a>
+            <a href="https://github.com/zen66554435-max/ZERO-DAY-OFFICIAL/tree/main/zero-ai" target="_blank" rel="noreferrer"><Code2 size={17}/> مستودع التطوير <ArrowUpRight size={15}/></a>
             <a href="https://github.com/zen66554435-max/ZERO-DAY-OFFICIAL/blob/main/zero-ai/LOCAL-RUN.md" target="_blank" rel="noreferrer">دليل التشغيل المحلي <ArrowUpRight size={15}/></a>
           </div>
         </div>
