@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test'
 const pages = [
   ['/', 'ZERO'],
   ['/about', 'الفكرة وراء الاسم.'],
-  ['/zero-ai', 'ذكاءٌ نصنعه'],
+  ['/zero-ai', 'مرحباً، أنا ZERO AI'],
   ['/tools', 'أدوات تصنع الفرق.'],
   ['/projects', 'مشاريع قيد البناء.'],
   ['/team', 'العقول تصنع الفريق.'],
