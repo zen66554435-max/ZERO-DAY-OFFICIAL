@@ -1,7 +1,7 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import {
   Check,
-  KeyRound,
+  MessageSquare,
   MessageSquare,
   Pencil,
   Plus,
@@ -96,7 +96,7 @@ export function Sidebar(props: SidebarProps) {
             <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-800 text-white shadow">
               <MessageSquare className="h-4 w-4" />
             </div>
-            <span className="text-sm font-extrabold tracking-tight text-ink-primary">Nexus AI</span>
+            <span className="text-sm font-extrabold tracking-tight text-ink-primary">ZERO AI</span>
           </div>
           <button
             type="button"
@@ -215,11 +215,11 @@ export function Sidebar(props: SidebarProps) {
             className="flex w-full items-center justify-center gap-2 rounded-xl border border-edge-soft bg-surface-primary px-3 py-2.5 text-xs font-bold text-ink-primary shadow-sm transition-colors hover:border-brand-300 hover:text-brand-700"
           >
             <KeyRound className="h-4 w-4 text-brand-600" />
-            مفاتيح API والإعدادات
+            عن Zero AI
           </button>
           <p className="flex items-center gap-1 text-center text-[10px] leading-relaxed text-ink-muted">
             <Settings2 className="h-3 w-3 shrink-0" />
-            تُخزن مفاتيحك محليًا في متصفحك فقط ولا تُرسل إلا للمزود الذي تختاره.
+            ذكاء اصطناعي بهوية فريق ZERO DAY.
           </p>
         </div>
       </aside>
