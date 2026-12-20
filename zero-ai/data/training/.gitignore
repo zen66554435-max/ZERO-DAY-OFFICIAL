@@ -1,0 +1,7 @@
+raw/*
+!raw/.gitkeep
+processed/*
+!processed/.gitkeep
+checkpoints/*
+!checkpoints/.gitkeep
+manifest.jsonl
