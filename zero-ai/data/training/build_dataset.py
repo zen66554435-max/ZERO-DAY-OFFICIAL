@@ -67,7 +67,8 @@ def build_dataset(raw_dir: Path, manifest_path: Path, output_dir: Path, seed: st
 
     discovered = {
         p.relative_to(raw_dir).as_posix()
-        for p in raw_dir.rglob("*") if p.is_file()
+        for p in raw_dir.rglob("*")
+        if p.is_file() and p.name not in {".gitkeep", "README.md"}
     }
     unmanifested = sorted(discovered - set(manifest))
     missing = sorted(set(manifest) - discovered)
