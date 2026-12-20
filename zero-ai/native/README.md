@@ -6,6 +6,19 @@ This track is the only intended generation path for ZERO AI. It defines a small 
 
 This is an engineering foundation, **not a trained conversational model**. A randomly initialized model will produce poor or meaningless text until trained on a sufficiently large, licensed, reviewed corpus. The included byte tokenizer and model architecture are implementation components, not evidence of model capability.
 
+## Modern bilingual training path
+
+The quality-track adds a modern decoder-only architecture in `modern_model.py`: RMSNorm, RoPE, grouped-query attention, SwiGLU, and PyTorch scaled-dot-product attention. `train_tokenizer.py` trains a SentencePiece BPE tokenizer from the approved train split; `train_modern.py` trains only from random initialization with BF16/FP16 autocast, gradient accumulation, gradient clipping, periodic checkpoints, and resume support.
+
+Example (run only after the data rights gate has approved the corpus and the deterministic split builder has produced `processed/train/`):
+
+```bash
+python zero-ai/native/train_tokenizer.py --data-dir zero-ai/data/training/processed/train --model-prefix zero-ai/data/training/tokenizer/zero-ai-bilingual --vocab-size 32000
+python zero-ai/native/train_modern.py --data-dir zero-ai/data/training/processed/train --tokenizer zero-ai/data/training/tokenizer/zero-ai-bilingual.model --output zero-ai/data/training/checkpoints/zero-ai-modern.pt --steps 1000
+```
+
+The modern checkpoint format is a research artifact and is deliberately marked `approved_for_inference: false`. The current production API still loads the legacy prototype checkpoint format; do not point it at a modern checkpoint or enable inference until a reviewed adapter, held-out bilingual evaluation, safety suite, and human approval are implemented.
+
 ## Design
 
 - UTF-8 byte-level tokenizer: fixed vocabulary of 258 tokens; handles Arabic and English without external tokenizer assets.
