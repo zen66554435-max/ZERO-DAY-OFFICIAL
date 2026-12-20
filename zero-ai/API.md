@@ -12,10 +12,10 @@ cd zero-ai && uvicorn api.app:app --host 127.0.0.1 --port 8000
 - `GET /health`: readiness, checkpoint and RAG-index status.
 - `POST /api/chat`: native generation with optional lexical RAG context.
 - The API returns HTTP 503 until a checkpoint exists and `ZERO_AI_MODEL_APPROVED=true` is set after evaluation.
-- Set `ZERO_AI_CHECKPOINT`, `ZERO_AI_RAG_INDEX`, and `ZERO_AI_ALLOWED_ORIGINS` as needed.
+- Set `ZERO_AI_CHECKPOINT`, `ZERO_AI_RAG_INDEX`, and `ZERO_AI_ALLOWED_ORIGINS` as needed. For a modern SentencePiece checkpoint, also set `ZERO_AI_TOKENIZER` to the matching `.model` file; the serving image includes SentencePiece support.
 - Keep the approval flag false for randomly initialized or merely smoke-trained checkpoints.
 
-This is a base language model, not instruction-tuned. Training on a tiny corpus does not make it a capable assistant. Do not enable production inference until bilingual evaluation, safety checks, and quality review pass.
+The API supports the legacy byte-tokenizer prototype and the modern native checkpoint format (RMSNorm/RoPE/GQA/SwiGLU). The modern checkpoint must be paired with the exact tokenizer used during training. This is a base language model, not instruction-tuned. Training on a tiny corpus does not make it a capable assistant. Do not enable production inference until bilingual evaluation, safety checks, and quality review pass.
 
 ## Held-out language-model evaluation
 
