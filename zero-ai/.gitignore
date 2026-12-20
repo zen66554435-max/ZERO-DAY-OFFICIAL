@@ -1,0 +1,12 @@
+# Generated knowledge corpus, indexes and model artifacts
+data/raw/*
+data/processed/*
+data/eval/results/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+!data/eval/.gitkeep
+indexes/
+models/
+*.faiss
+*.sqlite
+*.parquet

@@ -1,0 +1,4 @@
+# Optional local semantic RAG stack (CPU; no paid API required).
+sentence-transformers==3.4.1
+faiss-cpu==1.10.0
+numpy==2.2.3

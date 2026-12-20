@@ -1,0 +1,42 @@
+# Conservative defaults for the first ingestion pass.
+include_extensions:
+  - .md
+  - .mdx
+  - .txt
+  - .rst
+  - .py
+  - .ts
+  - .tsx
+  - .js
+  - .jsx
+  - .json
+  - .yaml
+  - .yml
+  - .toml
+  - .sql
+  - .html
+  - .css
+
+exclude_directories:
+  - .git
+  - node_modules
+  - dist
+  - build
+  - coverage
+  - .next
+  - .venv
+  - venv
+  - __pycache__
+  - data
+  - models
+  - vendor
+
+exclude_file_names:
+  - .env
+  - .env.local
+  - id_rsa
+  - id_ed25519
+
+max_file_bytes: 1000000
+chunk_chars: 1800
+overlap_chars: 220

@@ -1,0 +1,27 @@
+name: ZERO AI Foundation
+on:
+  push:
+    branches: [agent/zero-ai-foundation]
+    paths:
+      - "zero-ai/**"
+      - ".github/workflows/zero-ai.yml"
+  pull_request:
+    paths:
+      - "zero-ai/**"
+      - ".github/workflows/zero-ai.yml"
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile all ZERO AI Python modules
+        run: python -m compileall -q zero-ai
+      - name: Run ingestion and retrieval tests
+        run: python -m unittest discover -s zero-ai/tests -v
+      - name: Build a temporary repository corpus
+        run: python zero-ai/ingestion/build_corpus.py --root . --output /tmp/zero-ai-chunks.jsonl
+      - name: Check generated JSONL
+        run: python -c "import json; p='/tmp/zero-ai-chunks.jsonl'; rows=[json.loads(x) for x in open(p, encoding='utf-8')]; assert rows and all({'id','source','language','text'} <= row.keys() for row in rows); print(f'{len(rows)} chunks validated')"

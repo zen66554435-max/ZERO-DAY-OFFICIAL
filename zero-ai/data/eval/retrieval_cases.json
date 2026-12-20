@@ -1,0 +1,4 @@
+[
+  {"id":"ar-security-001","query":"كيف نحمي مفاتيح API؟","expected_source_contains":"security","language":"ar"},
+  {"id":"en-team-001","query":"How does the engineering team work?","expected_source_contains":"team","language":"en"}
+]
