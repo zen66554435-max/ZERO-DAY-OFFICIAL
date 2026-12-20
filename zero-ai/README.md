@@ -2,16 +2,18 @@
 
 ZERO AI is the team's independent AI application layer: an openly attributed base language model plus a bilingual (Arabic/English) retrieval-augmented knowledge system. The project does **not** claim that the base model was trained from scratch.
 
-## Current phase: safe knowledge ingestion
+## Current phase: bilingual RAG foundation
 
 This first foundation release:
 - scans text-like files in the repository without modifying source files;
 - skips secrets, binaries, generated folders, Git metadata, and its own output;
 - normalizes text conservatively and splits it into bounded, overlap-aware chunks;
 - writes JSONL chunks with source paths, stable IDs, language hints, and content hashes;
-- includes deterministic tests and a small retrieval baseline for evaluation.
+- includes deterministic tests and a lexical retrieval baseline.
+- optionally builds a local semantic index with intfloat/multilingual-e5-small and FAISS (CPU).
+- includes a bilingual evaluation fixture and a Recall@K evaluator.
 
-No model weights, embeddings, or external API calls are required for this phase.
+Semantic indexing downloads an open-weight embedding model on first use; no paid API is required.
 
 ## Requirements
 
@@ -32,7 +34,7 @@ The corpus is generated locally and is intentionally not committed. Review sourc
 ## Design
 
 1. **Ingestion:** allowlisted text formats, conservative cleanup, deterministic chunk IDs.
-2. **Retrieval:** baseline lexical search for repeatable evaluation; embeddings/vector search will be added only after benchmark fixtures exist.
+2. **Retrieval:** lexical baseline plus optional multilingual E5 embeddings and FAISS inner-product search.
 3. **Generation:** adapter interface will connect a selected open-weight bilingual model. Model name and license must always be disclosed.
 4. **Evaluation:** fixed Arabic/English questions, expected source paths, retrieval recall, and answer-grounding checks.
 
