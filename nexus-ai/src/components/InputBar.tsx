@@ -117,7 +117,7 @@ export function InputBar({
   const canSend = (value.trim().length > 0 || attachments.length > 0) && !disabled
 
   return (
-    <div className="border-t border-edge-soft bg-surface-primary/95 px-4 pb-4 pt-3 backdrop-blur sm:px-6">
+    <div className="shrink-0 border-t border-edge-soft bg-surface-primary/95 px-3 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur sm:px-6">
       <div className="mx-auto max-w-3xl">
         {/* المرفقات */}
         {attachments.length > 0 && (
@@ -149,7 +149,7 @@ export function InputBar({
         )}
 
         <div
-          className="flex items-end gap-2 rounded-2xl border border-edge-soft bg-surface-secondary p-2 shadow-sm transition-colors focus-within:border-brand-400"
+          className="flex items-end gap-2 rounded-2xl border border-edge-soft bg-surface-secondary p-2 shadow-sm transition-all focus-within:border-brand-400 focus-within:ring-2 focus-within:ring-brand-500/10"
         >
           {/* زر الإرفاق */}
           <button
@@ -179,7 +179,7 @@ export function InputBar({
             rows={1}
             dir="auto"
             disabled={disabled}
-            placeholder={placeholder ?? 'اكتب رسالتك هنا… (Shift + Enter لسطر جديد)'}
+            placeholder={placeholder ?? 'اكتب إلى Zero AI… (Enter للإرسال، Shift + Enter لسطر جديد)'}
             className="max-h-[200px] min-h-[40px] flex-1 resize-none bg-transparent py-2 text-[15px] leading-relaxed text-ink-primary placeholder:text-ink-muted disabled:opacity-50"
             aria-label="مربع إدخال الرسالة"
           />
