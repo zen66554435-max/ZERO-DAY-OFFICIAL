@@ -150,13 +150,21 @@ def prepare(input_root: Path, manifest: Path, output: Path, seed: int,
 
     # Split by source-document hash to prevent near-identical chunks crossing splits.
     docs = sorted({item["document_sha256"] for item in accepted})
-    random.Random(seed).shuffle(docs)
     if len(docs) < 3:
         raise ValueError("At least 3 distinct approved documents are required for train/validation/test splits.")
+    random.Random(seed).shuffle(docs)
+    test_count = max(1, round(len(docs) * 0.05))
+    validation_count = max(1, round(len(docs) * 0.05))
+    train_count = len(docs) - validation_count - test_count
+    if train_count < 1:
+        raise ValueError("Not enough documents to create non-empty train/validation/test splits.")
     split_by_doc = {}
     for i, doc in enumerate(docs):
-        fraction = i / len(docs)
-        split_by_doc[doc] = "test" if fraction >= 0.95 else "validation" if fraction >= 0.90 else "train"
+        split_by_doc[doc] = (
+            "train" if i < train_count else
+            "validation" if i < train_count + validation_count else
+            "test"
+        )
 
     for split in ("train", "validation", "test"):
         records = [x for x in accepted if split_by_doc[x["document_sha256"]] == split]
