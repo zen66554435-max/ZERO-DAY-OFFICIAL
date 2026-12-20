@@ -82,3 +82,21 @@ python zero-ai/native/evaluate.py --checkpoint ./zero-ai/data/training/checkpoin
 ```
 
 Keep the test split untouched until final evaluation. Review `report.json` and each source's provenance before training. The pipeline requires at least three distinct approved documents and non-empty train/validation/test splits.
+
+## Prepare an approved training dataset
+
+Do not train directly from a repository crawl. Put reviewed UTF-8 text files in a local directory and create a JSONL manifest with one row per source. Example row:
+
+```json
+{"path":"ar/team-notes-01.txt","source":"ZERO DAY original team notes","license":"ZERO-DAY-OWNED","rights_confirmed":true,"model_training_allowed":true,"language":"ar"}
+```
+
+The two rights fields must be set only after the team verifies ownership or explicit model-training permission. The pipeline does not grant legal rights. It rejects likely secrets and common personal-data patterns, deduplicates content, and splits whole documents deterministically to prevent chunks from one document crossing splits.
+
+```bash
+python zero-ai/dataset/prepare_dataset.py --input-root ./approved-source --manifest ./approved-source/manifest.jsonl --output ./zero-ai/data/training/processed
+python zero-ai/native/train.py --data-dir ./zero-ai/data/training/processed/train --output ./zero-ai/data/training/checkpoints/zero-ai-small.pt
+python zero-ai/native/evaluate.py --checkpoint ./zero-ai/data/training/checkpoints/zero-ai-small.pt --data-dir ./zero-ai/data/training/processed/validation
+```
+
+Keep the test split untouched until final evaluation. Review report.json and each source's provenance before training. The pipeline requires at least three distinct approved documents and non-empty train/validation/test splits.
