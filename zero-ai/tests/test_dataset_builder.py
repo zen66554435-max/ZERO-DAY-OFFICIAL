@@ -36,7 +36,7 @@ class DatasetBuilderTests(unittest.TestCase):
         return {
             "path": relative, "source": "ZERO DAY original material",
             "license": "ZERO DAY owned content", "rights_confirmed": True,
-            "language": "ar" if relative.startswith("ar/") else "en",
+            "model_training_allowed": True, "language": "ar" if relative.startswith("ar/") else "en",
         }
 
     def test_builds_document_level_splits_and_report(self):
@@ -83,6 +83,29 @@ class DatasetBuilderTests(unittest.TestCase):
                             "api_key='this-is-a-secret-token-value'")
         self.write_manifest([self.entry("en/a.txt")])
         with self.assertRaisesRegex(ValueError, "Potential secret"):
+            build_dataset(self.raw, self.manifest, self.output)
+
+
+    def test_rejects_unapproved_model_training_rights(self):
+        self.write_document("en/a.txt", "A sufficiently long document. " * 8)
+        item = self.entry("en/a.txt")
+        item["model_training_allowed"] = False
+        self.write_manifest([item])
+        with self.assertRaisesRegex(ValueError, "Model training is not allowed"):
+            build_dataset(self.raw, self.manifest, self.output)
+
+    def test_rejects_likely_personal_data(self):
+        self.write_document("en/a.txt", ("Ordinary training text with no personal details. " * 5) +
+                            "Contact user@example.com for details.")
+        self.write_manifest([self.entry("en/a.txt")])
+        with self.assertRaisesRegex(ValueError, "Potential personal data"):
+            build_dataset(self.raw, self.manifest, self.output)
+
+    def test_requires_non_empty_three_way_split(self):
+        self.write_document("en/a.txt", "First approved training document. " * 8)
+        self.write_document("en/b.txt", "Second approved training document. " * 8)
+        self.write_manifest([self.entry("en/a.txt"), self.entry("en/b.txt")])
+        with self.assertRaisesRegex(ValueError, "At least 3 distinct"):
             build_dataset(self.raw, self.manifest, self.output)
 
     def test_manifest_rejects_parent_traversal(self):

@@ -4,7 +4,7 @@ ZERO AI is being developed as a native bilingual language model by ZERO DAY. The
 
 ## Current phase: native model foundation
 
-Implemented on the `agent/zero-ai-native-model` development branch:
+Implemented in the current `main` line:
 - a UTF-8 byte tokenizer for Arabic and English;
 - a small causal Transformer architecture with randomly initialized weights;
 - a local training loop that reads team-provided UTF-8 text files;
@@ -64,3 +64,23 @@ uvicorn api.app:app --host 127.0.0.1 --port 8000
 - No third-party inference provider or external model is called.
 - Use [native/evaluate.py](native/evaluate.py) on held-out validation/test data before considering approval.
 - The published development page is available at `/zero-ai` on the ZERO DAY website.
+
+## Prepare an approved training dataset
+
+Use the canonical provenance validator in data/training/build_dataset.py. Do not train directly from a repository crawl. Put reviewed UTF-8 text files under a local raw directory and keep the JSONL manifest outside that directory.
+
+Each manifest row requires path, source, license, rights_confirmed=true, model_training_allowed=true, and language (ar, en, or mixed). Set the two rights fields only after a human verifies ownership or explicit permission for model training. The pipeline rejects unmanifested files, secrets, likely email/phone personal data, invalid paths, duplicates, and documents with unconfirmed training rights.
+
+Example row:
+
+```json
+{"path":"ar/team-notes-01.txt","source":"ZERO DAY original team notes","license":"ZERO-DAY-OWNED","rights_confirmed":true,"model_training_allowed":true,"language":"ar"}
+```
+
+```bash
+python zero-ai/data/training/build_dataset.py --raw-dir ./approved-source/raw --manifest ./approved-source/manifest.jsonl --output-dir ./zero-ai/data/training/processed
+python zero-ai/native/train.py --data-dir ./zero-ai/data/training/processed/train --output ./zero-ai/data/training/checkpoints/zero-ai-small.pt
+python zero-ai/native/evaluate.py --checkpoint ./zero-ai/data/training/checkpoints/zero-ai-small.pt --data-dir ./zero-ai/data/training/processed/validation
+```
+
+The builder assigns whole documents to deterministic splits and requires at least three distinct approved documents so train, validation, and test are all non-empty. Review dataset-report.json and each source's provenance before training. Automated secret/PII screening is incomplete and does not grant legal rights. Keep the test split untouched until final evaluation.
