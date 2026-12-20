@@ -2,7 +2,6 @@ import { useEffect, useRef } from 'react'
 import { MessageBubble } from '@/components/MessageBubble'
 import { MessageSquare, Sparkles, Bot, Zap, KeyRound, FileJson, FileText } from '@/components/icons'
 import type { Conversation, OperationMode, ProviderId } from '@/types'
-import { PROVIDERS, FREE_MODE } from '@/config/providers'
 import { exportConversationJson, exportConversationMarkdown } from '@/services/exportService'
 
 // ============================================================
@@ -41,7 +40,7 @@ const SUGGESTIONS: Array<{ icon: typeof Sparkles; label: string; prompt: string 
   },
 ]
 
-export function ChatArea({ conversation, mode, providerId, model, isStreaming, onSuggestionClick }: ChatAreaProps) {
+export function ChatArea({ conversation, isStreaming, onSuggestionClick }: ChatAreaProps) {
   const scrollRef = useRef<HTMLDivElement>(null)
   const stickToBottomRef = useRef(true)
   const lastMessageCountRef = useRef(0)
