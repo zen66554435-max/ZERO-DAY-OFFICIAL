@@ -59,5 +59,5 @@ test('ZERO AI readiness endpoint does not claim an untrained model is ready', as
   const body = await response.json()
   expect(body.product).toBe('ZERO AI')
   expect(body.model_ready).toBe(false)
-  expect(body.external_model).toBeUndefined()
+  expect(body.external_model).toBe(false)
 })
