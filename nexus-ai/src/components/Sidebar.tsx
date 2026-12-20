@@ -2,11 +2,9 @@ import { useMemo, useState, type FormEvent } from 'react'
 import {
   Check,
   MessageSquare,
-  MessageSquare,
   Pencil,
   Plus,
   Search,
-  Settings2,
   Trash2,
   X,
 } from '@/components/icons'
@@ -218,7 +216,6 @@ export function Sidebar(props: SidebarProps) {
             عن Zero AI
           </button>
           <p className="flex items-center gap-1 text-center text-[10px] leading-relaxed text-ink-muted">
-            <Settings2 className="h-3 w-3 shrink-0" />
             ذكاء اصطناعي بهوية فريق ZERO DAY.
           </p>
         </div>
