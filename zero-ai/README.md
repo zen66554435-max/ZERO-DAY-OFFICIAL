@@ -48,3 +48,19 @@ This is an architecture and training-pipeline foundation, **not a capable pretra
 - Record dataset provenance, license, language balance, quality review, and deduplication.
 - Repository files are not automatically approved training data.
 - Keep user-facing claims aligned with measured evaluation results.
+
+## Native API
+
+The native FastAPI service is documented in [API.md](API.md). It loads only a locally trained ZERO AI checkpoint and optionally uses the separate lexical RAG index:
+
+```bash
+python -m pip install -r zero-ai/requirements-serving.txt
+cd zero-ai
+uvicorn api.app:app --host 127.0.0.1 --port 8000
+```
+
+- `GET /health` reports checkpoint and model readiness.
+- `POST /api/chat` is disabled with HTTP 503 until a checkpoint is loaded and explicitly approved after evaluation.
+- No third-party inference provider or external model is called.
+- Use [native/evaluate.py](native/evaluate.py) on held-out validation/test data before considering approval.
+- The published development page is available at `/zero-ai` on the ZERO DAY website.

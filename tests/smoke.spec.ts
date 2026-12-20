@@ -3,6 +3,7 @@ import { test, expect } from '@playwright/test'
 const pages = [
   ['/', 'ZERO'],
   ['/about', 'الفكرة وراء الاسم.'],
+  ['/zero-ai', 'ذكاءٌ نصنعه'],
   ['/tools', 'أدوات تصنع الفرق.'],
   ['/projects', 'مشاريع قيد البناء.'],
   ['/team', 'العقول تصنع الفريق.'],
@@ -27,7 +28,7 @@ test('unknown route displays branded 404', async ({ page }) => {
 for (const width of [360, 375, 390, 430]) {
   test('home and join have no horizontal overflow at ' + width + 'px', async ({ page }) => {
     await page.setViewportSize({ width, height: 844 })
-    for (const path of ['/', '/about', '/tools', '/projects', '/team', '/join', '/contact']) {
+    for (const path of ['/', '/about', '/zero-ai', '/tools', '/projects', '/team', '/join', '/contact']) {
       await page.goto(path)
       const dimensions = await page.evaluate(() => ({
         viewport: document.documentElement.clientWidth,
@@ -50,4 +51,13 @@ test('admin deep links remain protected without an assigned role', async ({ page
     await page.goto(path)
     await expect(page.getByText('منطقة الإدارة محمية')).toBeVisible()
   }
+})
+
+test('ZERO AI readiness endpoint does not claim an untrained model is ready', async ({ request }) => {
+  const response = await request.get('/api/zero-ai/status')
+  expect(response.status()).toBe(200)
+  const body = await response.json()
+  expect(body.product).toBe('ZERO AI')
+  expect(body.model_ready).toBe(false)
+  expect(body.external_model).toBe(false)
 })
