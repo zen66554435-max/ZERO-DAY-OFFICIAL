@@ -10,7 +10,8 @@ This first foundation release:
 - normalizes text conservatively and splits it into bounded, overlap-aware chunks;
 - writes JSONL chunks with source paths, stable IDs, language hints, and content hashes;
 - includes deterministic tests and a lexical retrieval baseline.
-- optionally builds a local semantic index with intfloat/multilingual-e5-small and FAISS (CPU).
+- optionally builds a local semantic index with intfloat/multilingual-e5-small and FAISS (CPU);
+- answers questions using retrieved context and a locally hosted Ollama model, with source-path citations and abstention when context is insufficient.
 - includes a bilingual evaluation fixture and a Recall@K evaluator.
 
 Semantic indexing downloads an open-weight embedding model on first use; no paid API is required.
@@ -31,11 +32,15 @@ python zero-ai/ingestion/build_corpus.py --root . --output zero-ai/data/processe
 
 The corpus is generated locally and is intentionally not committed. Review source licensing and remove private or sensitive material before indexing or publishing any corpus.
 
+## Run the local question-answer CLI
+
+See [LOCAL-RUN.md](LOCAL-RUN.md) for installation and commands. Generation runs against a local Ollama service by default; no paid inference API is configured.
+
 ## Design
 
 1. **Ingestion:** allowlisted text formats, conservative cleanup, deterministic chunk IDs.
 2. **Retrieval:** lexical baseline plus optional multilingual E5 embeddings and FAISS inner-product search.
-3. **Generation:** adapter interface will connect a selected open-weight bilingual model. Model name and license must always be disclosed.
+3. **Generation:** local Ollama adapter (default: qwen2.5:1.5b) receives retrieved passages only, follows Arabic/English language matching, cites source paths, and is instructed to abstain when evidence is missing. The base model and its license must be disclosed by the operator.
 4. **Evaluation:** fixed Arabic/English questions, expected source paths, retrieval recall, and answer-grounding checks.
 
 ## Safety and data policy
