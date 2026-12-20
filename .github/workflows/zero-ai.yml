@@ -34,6 +34,21 @@ jobs:
           printf 'Held out evaluation text for ZERO AI. This separate sample is used only to calculate diagnostic loss and perplexity, not as evidence of assistant quality. ' > /tmp/zero-ai-validation/heldout-en.txt
           printf 'هذا نص منفصل لاختبار التقييم وحساب الخسارة والحيرة للنموذج. لا يمثل هذا الاختبار دليلاً على جودة المساعد أو قدرته الحقيقية. ' > /tmp/zero-ai-validation/heldout-ar.txt
           python zero-ai/native/evaluate.py --checkpoint /tmp/zero-ai-smoke.pt --data-dir /tmp/zero-ai-validation --batch-size 2 --batches 2
+      - name: Verify native API readiness and fail-closed chat behavior
+        run: |
+          python -m pip install --no-cache-dir fastapi httpx
+          cd zero-ai
+          python - <<'PY'
+          from fastapi.testclient import TestClient
+          from api.app import app
+          with TestClient(app) as client:
+              health = client.get('/health')
+              assert health.status_code == 200
+              assert health.json()['model_ready'] is False
+              response = client.post('/api/chat', json={'message': 'مرحبا'})
+              assert response.status_code == 503
+          print('ZERO AI API health and fail-closed behavior passed')
+          PY
       - name: Build a temporary repository corpus
         run: python zero-ai/ingestion/build_corpus.py --root . --output /tmp/zero-ai-chunks.jsonl
       - name: Check generated JSONL
