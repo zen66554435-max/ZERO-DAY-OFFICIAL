@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import { ArrowUp, BrainCircuit, CheckCircle2, CircleAlert, Code2, Database, LoaderCircle, Plus, ShieldCheck, Sparkles, Terminal, Trash2 } from 'lucide-react'
+import { ArrowUp, BrainCircuit, CircleAlert, Code2, Database, LoaderCircle, Plus, ShieldCheck, Sparkles } from 'lucide-react'
 
 type ModelStatus = {
   product: string
