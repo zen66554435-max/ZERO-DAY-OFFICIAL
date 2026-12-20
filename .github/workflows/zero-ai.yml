@@ -30,6 +30,10 @@ jobs:
           printf 'يطور فريق زيرو داي أدوات الأمن السيبراني والبرمجيات ويشارك المعرفة المفتوحة مع المطورين. زيرو اي اي مشروع بحثي مستقل يبنيه الفريق من الصفر. ' > /tmp/zero-ai-smoke/ar.txt
           python zero-ai/native/train.py --data-dir /tmp/zero-ai-smoke --output /tmp/zero-ai-smoke.pt --steps 3 --batch-size 2 --block-size 32 --embedding-size 32 --heads 4 --layers 1
           python zero-ai/native/generate.py --checkpoint /tmp/zero-ai-smoke.pt --prompt 'ZERO AI' --max-new-tokens 8
+          mkdir -p /tmp/zero-ai-validation
+          printf 'Held out evaluation text for ZERO AI. This separate sample is used only to calculate diagnostic loss and perplexity, not as evidence of assistant quality. ' > /tmp/zero-ai-validation/heldout-en.txt
+          printf 'هذا نص منفصل لاختبار التقييم وحساب الخسارة والحيرة للنموذج. لا يمثل هذا الاختبار دليلاً على جودة المساعد أو قدرته الحقيقية. ' > /tmp/zero-ai-validation/heldout-ar.txt
+          python zero-ai/native/evaluate.py --checkpoint /tmp/zero-ai-smoke.pt --data-dir /tmp/zero-ai-validation --batch-size 2 --batches 2
       - name: Build a temporary repository corpus
         run: python zero-ai/ingestion/build_corpus.py --root . --output /tmp/zero-ai-chunks.jsonl
       - name: Check generated JSONL
