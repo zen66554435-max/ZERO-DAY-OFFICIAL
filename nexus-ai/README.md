@@ -1,8 +1,8 @@
 <div dir="rtl" align="center">
 
-# 🤖 Nexus AI — مساحة عمل الذكاء الاصطناعي
+# 🤖 Zero AI — مساحة عمل الذكاء الاصطناعي
 
-**منصة دردشة وبناء بالذكاء الاصطناعي — رصيد مجاني + مفاتيح API الخاصة (BYOK)**
+**منصة دردشة وبناء بالذكاء الاصطناعي — مساعد ZERO DAY بهوية مستقلة**
 
 React 18 + TypeScript (Strict) + Tailwind CSS + Vite
 
@@ -15,8 +15,8 @@ React 18 + TypeScript (Strict) + Tailwind CSS + Vite
 | الميزة | التفاصيل |
 |---|---|
 | 🎁 **رصيد مجاني** | 25 رسالة/طلب لكل مستخدم مع شريط تقدّم حي في الشريط الجانبي والعلوي |
-| 🔑 **BYOK** | مفاتيح API في متصفحك فقط (localStorage) مع مسح فوري وتنبيه أمني |
-| 🌐 **7 مزودين** | OpenAI · Anthropic Claude · Google Gemini · OpenRouter · Groq · DeepSeek · مخصص (Ollama/LM Studio) |
+| 🔑 **Zero AI Core** | نقطة تشغيل مركزية مستقلة عن مفاتيح المستخدمين |
+| 🌐 **واجهة تشغيل مركزية** | OpenAI · Anthropic Claude · Google Gemini · OpenRouter · Groq · DeepSeek · مخصص (Ollama/LM Studio) |
 | ⚡ **بث فوري** | Streaming مع زر إيقاف فوري (AbortController) ومهلة زمنية 90 ثانية |
 | 🎨 **ثيم مزدوج** | أزرق/أبيض فاتح + داكن عميق — تبديل فوري محفوظ |
 | 🌍 **عربي RTL كامل** | واجهة عربية كاملة مع خط Cairo + دعم LTR تلقائي للكود |

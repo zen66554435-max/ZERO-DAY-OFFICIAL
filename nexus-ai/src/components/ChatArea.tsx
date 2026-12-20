@@ -2,7 +2,6 @@ import { useEffect, useRef } from 'react'
 import { MessageBubble } from '@/components/MessageBubble'
 import { MessageSquare, Sparkles, Bot, Zap, KeyRound, FileJson, FileText } from '@/components/icons'
 import type { Conversation, OperationMode, ProviderId } from '@/types'
-import { PROVIDERS, FREE_MODE } from '@/config/providers'
 import { exportConversationJson, exportConversationMarkdown } from '@/services/exportService'
 
 // ============================================================
@@ -41,7 +40,7 @@ const SUGGESTIONS: Array<{ icon: typeof Sparkles; label: string; prompt: string 
   },
 ]
 
-export function ChatArea({ conversation, mode, providerId, model, isStreaming, onSuggestionClick }: ChatAreaProps) {
+export function ChatArea({ conversation, isStreaming, onSuggestionClick }: ChatAreaProps) {
   const scrollRef = useRef<HTMLDivElement>(null)
   const stickToBottomRef = useRef(true)
   const lastMessageCountRef = useRef(0)
@@ -81,8 +80,7 @@ export function ChatArea({ conversation, mode, providerId, model, isStreaming, o
   }
 
   const hasMessages = conversation.messages.length > 0
-  const providerLabel =
-    mode === 'free' ? `الوضع المجاني (${FREE_MODE.model})` : PROVIDERS[providerId].label
+  const providerLabel = 'Zero AI — ZERO DAY'
 
   return (
     <div className="relative flex min-w-0 flex-1 flex-col">
@@ -121,9 +119,9 @@ export function ChatArea({ conversation, mode, providerId, model, isStreaming, o
               كيف أساعدك اليوم؟
             </h2>
             <p className="mb-8 max-w-md text-center text-sm text-ink-muted">
-              ابدأ محادثة مع {providerLabel} — النموذج الحالي:{' '}
+              ابدأ محادثتك مع Zero AI — مساعد فريق ZERO DAY.{' '}
               <span className="font-semibold text-brand-600 dark:text-brand-400" dir="ltr">
-                {mode === 'free' ? FREE_MODE.model : model || '—'}
+                ZERO DAY
               </span>
             </p>
             <div className="grid w-full max-w-2xl gap-2.5 sm:grid-cols-2">
