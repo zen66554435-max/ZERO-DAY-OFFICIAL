@@ -28,7 +28,6 @@ export default function App() {
 
   // مفاتيح BYOK
   const keys = EMPTY_API_KEYS
-  const hasAnyKey = false
 
   // اختيار المزود والنموذج (محفوظ محليًا)
   const [mode, setMode] = useLocalStorage<OperationMode>(
