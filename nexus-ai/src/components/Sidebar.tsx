@@ -212,7 +212,7 @@ export function Sidebar(props: SidebarProps) {
             onClick={onOpenSettings}
             className="flex w-full items-center justify-center gap-2 rounded-xl border border-edge-soft bg-surface-primary px-3 py-2.5 text-xs font-bold text-ink-primary shadow-sm transition-colors hover:border-brand-300 hover:text-brand-700"
           >
-            <KeyRound className="h-4 w-4 text-brand-600" />
+            <MessageSquare className="h-4 w-4 text-brand-600" />
             عن Zero AI
           </button>
           <p className="flex items-center gap-1 text-center text-[10px] leading-relaxed text-ink-muted">
