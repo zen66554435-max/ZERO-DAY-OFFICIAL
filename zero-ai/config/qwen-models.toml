@@ -1,0 +1,64 @@
+schema_version = 1
+product_name = "ZERO AI"
+deployment_mode = "self_hosted_only"
+external_inference_apis = false
+
+[brain]
+model_id = "Qwen/Qwen4-35B-A3B"
+provider = "huggingface"
+license = "Apache-2.0"
+status = "candidate"
+runtime = "vllm_or_sglang"
+modalities = ["text", "image", "video"]
+notes = "Primary reasoning and multimodal understanding model. Validate exact runtime, memory and Arabic quality before production."
+
+[vision]
+mode = "brain_integrated"
+model_id = "Qwen/Qwen4-35B-A3B"
+status = "candidate"
+notes = "Use the brain model's native vision encoder for image and video understanding; do not add a second vision model unless evaluation shows a need."
+
+[image_generation]
+model_id = "Qwen/Qwen-Image"
+license = "Apache-2.0"
+status = "candidate"
+runtime = "diffusers"
+commercial_use_reviewed = false
+notes = "Open Apache-2.0 Qwen image-generation baseline. Verify the upstream model card and dependencies at the pinned revision before release."
+
+[image_generation.experimental]
+model_id = "Qwen/Qwen-Image-2.1"
+license = "Qwen Research License"
+status = "disabled"
+commercial_use_allowed = false
+notes = "Research license restricts use to non-commercial purposes unless a separate commercial license is obtained. Never enable for a commercial deployment without written clearance."
+
+[speech_recognition]
+model_id = "Qwen/Qwen3-ASR-1.7B"
+license = "Apache-2.0"
+status = "candidate"
+languages = ["ar", "en", "tr"]
+streaming = true
+notes = "Official model family lists Arabic and Turkish support; benchmark Syrian dialect and noisy mobile audio."
+
+[speech_generation]
+model_id = "Qwen/Qwen3-TTS-12Hz-1.7B-Base"
+license = "Apache-2.0"
+status = "candidate"
+official_languages = ["zh", "en", "ja", "ko", "de", "fr", "ru", "pt", "es", "it"]
+arabic_status = "not_officially_supported"
+arabic_finetune = "planned_not_verified"
+notes = "Arabic speech requires a separately reviewed fine-tuning path and a rights-cleared, consented Arabic speech corpus. Do not claim Arabic TTS readiness until human evaluation passes."
+
+[serving]
+api = "FastAPI"
+model_server = "vLLM_or_SGLang"
+gateway_mode = "internal_network_only"
+model_downloads = "build_time_or_admin_triggered"
+weights_in_git = false
+secrets_in_frontend = false
+
+[evaluation]
+languages = ["ar", "en"]
+required = ["arabic_factuality", "english_factuality", "instruction_following", "multiturn", "vision_understanding", "asr_wer", "tts_human_review", "latency", "memory"]
+production_enablement_requires_human_approval = true
