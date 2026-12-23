@@ -1,4 +1,5 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import type { FormEvent, ReactNode } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { Float, MeshDistortMaterial, Sparkles } from '@react-three/drei'
 import { AnimatePresence, motion, useMotionValue, useSpring } from 'framer-motion'
@@ -26,7 +27,7 @@ function Core(){
 function NeuralScene(){
  return <div className="core-stage"><Canvas dpr={[1,1.5]} camera={{position:[0,0,5.1],fov:42}} gl={{alpha:true,antialias:true,powerPreference:'low-power'}} fallback={<div className="core-fallback"><div className="fallback-orb"><span>A</span></div></div>}><ambientLight intensity={1.1}/><directionalLight position={[3,4,4]} intensity={2.2} color="#dcecff"/><pointLight position={[-3,-2,2]} intensity={2} color="#008cff"/><Suspense fallback={null}><Core/></Suspense></Canvas><div className="core-caption"><i/> AETHER / CORE 01</div></div>
 }
-function MagneticButton({children,onClick}:{children:React.ReactNode;onClick:()=>void}){
+function MagneticButton({children,onClick}:{children:ReactNode;onClick:()=>void}){
  const x=useMotionValue(0),y=useMotionValue(0),sx=useSpring(x,{stiffness:180,damping:18}),sy=useSpring(y,{stiffness:180,damping:18})
  return <motion.button className="magnetic-button" style={{x:sx,y:sy}} onMouseMove={e=>{const r=e.currentTarget.getBoundingClientRect();x.set((e.clientX-r.left-r.width/2)*.12);y.set((e.clientY-r.top-r.height/2)*.12)}} onMouseLeave={()=>{x.set(0);y.set(0)}} onClick={onClick}>{children}<ArrowUpRight size={16}/></motion.button>
 }
@@ -36,7 +37,7 @@ export default function App(){
  useEffect(()=>{document.documentElement.lang=lang;document.documentElement.dir=rtl?'rtl':'ltr'},[lang,rtl])
  useEffect(()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;let lenis:any,frame=0;import('lenis').then(({default:Lenis})=>{lenis=new Lenis({duration:1.05,smoothWheel:true});const raf=(time:number)=>{lenis?.raf(time);frame=requestAnimationFrame(raf)};frame=requestAnimationFrame(raf)});return()=>{cancelAnimationFrame(frame);lenis?.destroy()}},[])
  const jump=(id:string)=>{document.getElementById(id)?.scrollIntoView({behavior:'smooth'});setMenu(false)}
- const submit=(e:React.FormEvent)=>{e.preventDefault();if(prompt.trim()){setNotice(true);setPrompt('')}}
+ const submit=(e:FormEvent)=>{e.preventDefault();if(prompt.trim()){setNotice(true);setPrompt('')}}
  return <div className={'app-shell '+(rtl?'rtl':'ltr')}><div className="grain"/>
  <header className="topbar"><a className="wordmark" href="#top"><span className="brand-symbol">A</span><span>AETHER<small>BY ZERO DAY</small></span></a><nav className={menu?'main-nav open':'main-nav'}>{t.nav.map((n,i)=><button key={n} onClick={()=>jump(['capabilities','console','about'][i])}>{n}</button>)}</nav><div className="top-actions"><button className="language-toggle" onClick={()=>setLang(rtl?'en':'ar')}><Globe2 size={14}/>{rtl?'EN':'عربي'}</button><button className="top-enter" onClick={()=>jump('console')}>{t.enter}<ArrowUpRight size={14}/></button><button className="mobile-menu" onClick={()=>setMenu(!menu)} aria-label="Toggle menu">{menu?<X/>:<Menu/>}</button></div></header>
  <main id="top">
